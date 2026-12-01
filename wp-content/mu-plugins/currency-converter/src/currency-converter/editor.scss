@@ -1,0 +1,11 @@
+/**
+ * Editor-only styles for the Currency Converter block.
+ */
+
+.wp-block-devtask-currency-converter {
+
+	.devtask-cc__field select,
+	.devtask-cc__field input {
+		max-width: 100%;
+	}
+}

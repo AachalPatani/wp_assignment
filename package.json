@@ -1,18 +1,20 @@
 {
-	"name": "faq",
+	"name": "currency-converter",
 	"version": "0.1.0",
-	"description": "Example block scaffolded with Create Block tool.",
+	"description": "Custom Gutenberg currency converter block (SSR) for international money transfers.",
 	"author": "The WordPress Contributors",
 	"license": "GPL-2.0-or-later",
-	"main": "wp-content/mu-plugins/faq/build/index.js",
+	"main": "wp-content/mu-plugins/currency-converter/build/currency-converter/index.js",
 	"scripts": {
-		"build": "wp-scripts build --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build",
-		"format": "wp-scripts format wp-content/mu-plugins/faq/src",
-		"lint:css": "wp-scripts lint-style \"wp-content/mu-plugins/faq/src/**/*.scss\"",
-		"lint:js": "wp-scripts lint-js wp-content/mu-plugins/faq/src",
-		"test:unit": "wp-scripts test-unit-jest utils.test",
-		"packages-update": "wp-scripts packages-update",
-		"start": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build"
+		"start": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/currency-converter/src --output-path=wp-content/mu-plugins/currency-converter/build",
+		"build": "wp-scripts build --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/currency-converter/src --output-path=wp-content/mu-plugins/currency-converter/build",
+		"format": "wp-scripts format wp-content/mu-plugins/currency-converter/src",
+		"lint:js": "wp-scripts lint-js wp-content/mu-plugins/currency-converter/src",
+		"lint:css": "wp-scripts lint-style \"wp-content/mu-plugins/currency-converter/src/**/*.scss\"",
+		"test:unit": "wp-scripts test-unit-jest",
+		"test:php": "php wp-content/mu-plugins/currency-converter/tests/test-currency-converter.php",
+		"typecheck": "tsc --noEmit",
+		"packages-update": "wp-scripts packages-update"
 	},
 	"dependencies": {
 		"@wordpress/block-editor": "latest",
@@ -22,7 +24,9 @@
 		"@wordpress/i18n": "latest"
 	},
 	"devDependencies": {
+		"@types/react": "^19.3.3",
 		"@wordpress/scripts": "^37.2.0",
-		"jest": "^30.5.2"
+		"jest": "^30.5.2",
+		"typescript": "^6.0.3"
 	}
 }

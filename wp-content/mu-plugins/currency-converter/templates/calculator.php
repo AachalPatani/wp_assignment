@@ -1,0 +1,77 @@
+<?php
+/**
+ * Template: the full calculator card (form and result).
+ *
+ * Available variables:
+ *
+ * @var string     $id_prefix  Unique prefix for element ids.
+ * @var array      $currencies Supported currencies keyed by code.
+ * @var array      $values     Submitted values: amount, from, to.
+ * @var array|null $result     Conversion result, or null.
+ * @var string     $error      Error message, or an empty string.
+ *
+ * @package devtask-currency-converter
+ */
+
+defined( 'ABSPATH' ) || exit;
+?>
+<div class="devtask-cc">
+	<h3 class="devtask-cc__title"><?php esc_html_e( 'Currency Converter — Rendered by PHP', 'currency-converter' ); ?></h3>
+	<form class="devtask-cc__form" novalidate>
+		<div class="devtask-cc__field">
+			<label for="<?php echo esc_attr( $id_prefix ); ?>-from"><?php esc_html_e( 'Send from', 'currency-converter' ); ?></label>
+			<select id="<?php echo esc_attr( $id_prefix ); ?>-from" name="from">
+				<?php foreach ( $currencies as $code => $currency ) : ?>
+					<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $values['from'], $code ); ?>><?php echo esc_html( $currency['country'] . ' - ' . $code ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</div>
+
+		<div class="devtask-cc__field">
+			<label for="<?php echo esc_attr( $id_prefix ); ?>-amount"><?php esc_html_e( 'Amount', 'currency-converter' ); ?></label>
+			<input id="<?php echo esc_attr( $id_prefix ); ?>-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" value="<?php echo esc_attr( $values['amount'] ); ?>">
+		</div>
+
+		<div class="devtask-cc__field">
+			<label for="<?php echo esc_attr( $id_prefix ); ?>-to"><?php esc_html_e( 'Send to', 'currency-converter' ); ?></label>
+			<select id="<?php echo esc_attr( $id_prefix ); ?>-to" name="to">
+				<?php foreach ( $currencies as $code => $currency ) : ?>
+					<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $values['to'], $code ); ?>><?php echo esc_html( $currency['country'] . ' - ' . $code ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</div>
+
+		<button type="submit" class="devtask-cc__button"><?php esc_html_e( 'Convert', 'currency-converter' ); ?></button>
+	</form>
+
+	<div class="devtask-cc__feedback">
+		<?php if ( '' !== $error ) : ?>
+			<p role="alert"><?php echo esc_html( $error ); ?></p>
+		<?php elseif ( is_array( $result ) ) : ?>
+			<div class="devtask-cc__result">
+				<p>
+					<?php echo esc_html( $result['amount_formatted'] . ' = ' ); ?>
+					<strong><?php echo esc_html( $result['converted_formatted'] ); ?></strong>
+				</p>
+				<p>
+					<?php esc_html_e( 'Send from:', 'currency-converter' ); ?>
+					<?php echo esc_html( $result['from_country'] . ' (' . $result['from'] . ')' ); ?>
+				</p>
+				<p>
+					<?php esc_html_e( 'Send to:', 'currency-converter' ); ?>
+					<?php echo esc_html( $result['to_country'] . ' (' . $result['to'] . ')' ); ?>
+				</p>
+				<p>
+					<?php esc_html_e( 'Exchange rate:', 'currency-converter' ); ?>
+					<?php echo esc_html( '1 ' . $result['from'] . ' = ' . $result['rate_formatted'] . ' ' . $result['to'] ); ?>
+				</p>
+				<?php if ( '' !== $result['rate_date'] ) : ?>
+					<p>
+						<?php esc_html_e( 'Rate date:', 'currency-converter' ); ?>
+						<?php echo esc_html( $result['rate_date'] ); ?>
+					</p>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+	</div>
+</div>
