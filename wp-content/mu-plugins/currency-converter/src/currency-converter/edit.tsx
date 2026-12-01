@@ -1,5 +1,6 @@
 import { useBlockProps } from '@wordpress/block-editor';
-import { CurrencyConverterForm } from './form';
+import { useEffect, useRef } from '@wordpress/element';
+import { mountCurrencyConverter } from './form';
 import type { ConverterConfig } from './types';
 import './editor.scss';
 
@@ -44,17 +45,30 @@ const previewConfig: ConverterConfig = {
 	defaultTo: 'INR',
 };
 
+/**
+ * Block editor component rendering a functional preview of the currency converter.
+ *
+ * @param props          Block edit props.
+ * @param props.clientId Unique block client ID in the editor.
+ */
 export default function Edit( { clientId }: { clientId: string } ) {
-	//Block ka wrapper HTML element create hota hai.
 	const blockProps = useBlockProps();
+	const mountRef = useRef< HTMLDivElement | null >( null );
+
+	useEffect( () => {
+		if ( ! mountRef.current ) {
+			return;
+		}
+		return mountCurrencyConverter(
+			mountRef.current,
+			previewConfig,
+			`devtask-cc-editor-${ clientId }`
+		);
+	}, [ clientId ] );
 
 	return (
 		<div { ...blockProps }>
-			<CurrencyConverterForm
-				config={ previewConfig }
-				//clientId har block instance ki unique identity hai.
-				idPrefix={ `devtask-cc-editor-${ clientId }` }
-			/>
+			<div ref={ mountRef } />
 		</div>
 	);
 }
