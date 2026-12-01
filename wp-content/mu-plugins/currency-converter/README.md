@@ -63,9 +63,9 @@
 | `includes/currencies.php` | Block render & REST conversion | Returns the 16 supported currencies (`USD`, `INR`, `EUR`, `GBP`, `JPY`, `AUD`, `CAD`, `CHF`, `CNY`, `SGD`, `NZD`, `ZAR`, `SEK`, `KRW`, `AED`, `KWD`) with country, name, symbol, and `decimals`. Acts as the single source of truth for dropdowns and validation. |
 | `includes/class-devtask-rates-client.php` | On conversion (`POST /convert`) | `Devtask_Rates_Client::get_rate($from, $to)` checks WordPress transient cache `devtask_cc_rate_{FROM}_{TO}` (`HOUR_IN_SECONDS` TTL). On cache miss, calls `https://api.frankfurter.dev/v2/rate/{from}/{to}` via `wp_remote_get()` (5s timeout), detects timeouts (`rates_timeout`), connection failures (`rates_unreachable`), HTTP errors (`rates_api_failure`), and malformed/invalid responses (`rates_invalid_response`). |
 | `includes/class-devtask-currency-converter.php` | On conversion (`POST /convert`) | `Devtask_Currency_Converter` runs `validate()` (currency allow-list, different currencies, numeric positive amount), calls `Devtask_Rates_Client::get_rate()`, calculates `round(amount * rate, decimals)`, and formats amounts (`format_money()`) and exchange rate (`format_rate()`). |
-| `includes/render-template.php` | Initial page load & REST conversion | `devtask_cc_get_card_html()` prepares defaults and captures `templates/calculator.php` output via `ob_start()` / `ob_get_clean()`. |
+| `includes/render-template.php` | On conversion (`POST /convert`) | `devtask_cc_get_card_html()` prepares defaults and captures `templates/calculator.php` output via `ob_start()` / `ob_get_clean()`. |
 | `includes/rest-route.php` | `rest_api_init` & `POST /wp-json/devtask/v1/convert` | Registers the public REST route (`devtask_cc_register_route`) and handles conversion requests (`devtask_cc_handle_convert`), returning rendered PHP SSR card HTML in `{ html }` for both successes and validation/API errors. |
-| `templates/calculator.php` | Initial page load & REST conversion | The PHP SSR HTML template (`Currency Converter — Rendered by PHP`) containing the `<form>`, fields, and feedback/result/error markup. |
+| `templates/calculator.php` | On conversion (`POST /convert`) | The PHP SSR HTML template (`Currency Converter — Rendered by PHP`) containing the `<form>`, fields, and feedback/result/error markup. |
 
 ### Block Source (`wp-content/mu-plugins/currency-converter/src/currency-converter/`)
 | File | When It Runs | Purpose |
@@ -73,7 +73,7 @@
 | `block.json` | Build time & block registration | Defines block name (`devtask/currency-converter`), `apiVersion: 3`, category (`widgets`), icon (`money-alt`), and asset pointers (`index.js`, `view.js`, `render.php`, `style-index.css`, `index.css`). |
 | `index.tsx` | Gutenberg editor load | Calls `registerBlockType( metadata, { edit: Edit } )` so the block appears in the inserter. |
 | `edit.tsx` | Gutenberg editor canvas | Renders `<CurrencyConverterForm />` as a functional preview inside the block editor using the block's `clientId` as its unique ID prefix. |
-| `render.php` | Frontend page render (PHP) | Generates a unique prefix via `wp_unique_id( 'devtask-cc-' )`, writes `restUrl`, `currencies`, `defaultFrom`, `defaultTo`, and `idPrefix` into `data-config`, and outputs initial SSR HTML via `devtask_cc_get_card_html()`. |
+| `render.php` | Frontend page render (PHP) | Generates a unique prefix via `wp_unique_id( 'devtask-cc-' )` and writes `restUrl`, `currencies`, `defaultFrom`, `defaultTo`, and `idPrefix` into the block wrapper's `data-config` attribute for TypeScript to mount into. |
 | `view.tsx` | Frontend `DOMContentLoaded` | Finds all `.wp-block-devtask-currency-converter[data-config]` elements on the page, validates config with `parseConfig()`, clears placeholder HTML (`replaceChildren()`), and mounts `<CurrencyConverterForm />` per block instance. |
 | `config.ts` | Frontend mount | `parseConfig()` safely parses and validates the `data-config` JSON string so malformed attributes cannot crash the UI. |
 | `types.ts` | TypeScript compile time | Defines `CurrencyOption`, `ConverterConfig`, `ConversionResult`, and `ConvertResponse`. |
@@ -95,16 +95,15 @@
 ## 4. Full End-to-End Execution Flow
 
 ```text
-1. Page Load (Server - PHP)
+1. Page Load (Server - PHP mount container)
    render.php
      ├── Reads supported currencies from includes/currencies.php
      ├── Generates unique idPrefix via wp_unique_id('devtask-cc-')
-     ├── Outputs <div class="wp-block-devtask-currency-converter" data-config="...">
-     └── Renders initial fallback SSR HTML via templates/calculator.php
+     └── Outputs <div class="wp-block-devtask-currency-converter" data-config="...">
 
-2. Browser Hydrates / Mounts TypeScript Form
+2. Browser Mounts TypeScript Form
    view.tsx -> config.ts (parseConfig) -> form.tsx (<CurrencyConverterForm />)
-     ├── Replaces initial wrapper children with TypeScript-rendered form
+     ├── Renders the initial interactive form in TypeScript/React
      └── User sees heading: "Currency Converter — Rendered by TypeScript"
 
 3. User Clicks "Convert"

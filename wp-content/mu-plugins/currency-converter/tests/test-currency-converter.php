@@ -85,13 +85,13 @@ devtask_cc_assert(
 $routes = rest_get_server()->get_routes();
 devtask_cc_assert( isset( $routes['/devtask/v1/convert'] ), 'REST route /devtask/v1/convert is registered' );
 
-// 2. Initial SSR render and distinct instance IDs for multiple blocks.
+// 2. Initial block render and distinct instance IDs for multiple blocks.
 $block_1 = render_block( array( 'blockName' => 'devtask/currency-converter', 'attrs' => array() ) );
 $block_2 = render_block( array( 'blockName' => 'devtask/currency-converter', 'attrs' => array() ) );
 
 devtask_cc_assert_contains( 'wp-block-devtask-currency-converter', $block_1, 'Block output includes wrapper class' );
 devtask_cc_assert_contains( 'data-config=', $block_1, 'Block output includes data-config' );
-devtask_cc_assert_contains( 'Currency Converter — Rendered by PHP', $block_1, 'Initial SSR render outputs PHP template heading' );
+devtask_cc_assert( false === strpos( $block_1, 'Currency Converter — Rendered by PHP' ), 'Initial block render does not output PHP template before conversion' );
 
 preg_match( '/devtask-cc-\d+/', $block_1, $id_1 );
 preg_match( '/devtask-cc-\d+/', $block_2, $id_2 );

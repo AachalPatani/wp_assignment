@@ -45,6 +45,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	const isSubmitting = useRef( false );
 	const hostRef = useRef< HTMLDivElement | null >( null );
 
+    //useEffect() loading ke according PHP-generated HTML ke button ka text aur disabled status update karta hai.
 	useEffect( () => {
 		if ( ssrView === null || ! hostRef.current ) {
 			return;
