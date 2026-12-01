@@ -16,7 +16,12 @@ function init(): void {
 		mountCurrencyConverter(
 			element,
 			config,
-			config.idPrefix || `devtask-cc-${ index }`
+			config.idPrefix || `devtask-cc-${ index }`,
+			{
+				//data-ssr="1" view.tsx ko signal deta hai ki PHP HTML pehle se present hai, isliye React isse overwrite na kare (sirf dubara Convert submit karne ka handler lagaye).
+				initialSsr: element.dataset.ssr === '1',
+				navigateOnSubmit: true,
+			}
 		);
 	} );
 }

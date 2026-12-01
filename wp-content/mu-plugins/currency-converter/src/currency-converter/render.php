@@ -33,12 +33,51 @@ $devtask_cc_config = array(
 	'idPrefix'    => $devtask_cc_id_prefix,
 );
 
+/**($devtask_cc_has_query): Check karta hai ki URL mein conversion params (?devtask_amount=...) hain ya nahi.
+Normal page load par yeh false rehta hai, isliye pehle TypeScript form hi aata hai aur existing test-currency-converter.php tests pass rehte hain. */
+$devtask_cc_has_query = isset( $_GET['devtask_amount'] ) || isset( $_GET['devtask_from'] ) || isset( $_GET['devtask_to'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$devtask_cc_ssr_html  = '';
+
+if ( $devtask_cc_has_query ) {
+	$devtask_cc_values = array(
+		'amount' => isset( $_GET['devtask_amount'] ) ? sanitize_text_field( wp_unslash( $_GET['devtask_amount'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		'from'   => isset( $_GET['devtask_from'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['devtask_from'] ) ) ) : 'USD', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		'to'     => isset( $_GET['devtask_to'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['devtask_to'] ) ) ) : 'INR', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	);
+
+	/**navigateOnSubmit: true ke saath page reload hota hai (GET .../12-2/?devtask_amount=...), tab browser REST API (/wp-json/devtask/v1/convert) call nahi karta.
+	Us case mein render.php seedha PHP server par hi Devtask_Currency_Converter::convert() (aur Devtask_Rates_Client → Frankfurter API) run karke final HTML bhej deta hai — isliye woh Network tab mein alag fetch call ki tarah nahi dikhta.
+	Server par conversion ($devtask_cc_converter->convert(...)):
+
+	Wahi validation + exchange rate fetch + calculation run karta hai jo pehle REST endpoint (rest-route.php) karta tha.
+	Agar error aaye (is_wp_error) toh $devtask_cc_card_args['error'] set hota hai, warna $devtask_cc_card_args['result']. */
+	$devtask_cc_converter = new Devtask_Currency_Converter( $devtask_cc_currencies, new Devtask_Rates_Client() );
+	$devtask_cc_result    = $devtask_cc_converter->convert( $devtask_cc_values['amount'], $devtask_cc_values['from'], $devtask_cc_values['to'] );
+
+	$devtask_cc_card_args = array(
+		'id_prefix' => $devtask_cc_id_prefix,
+		'values'    => $devtask_cc_values,
+	);
+
+	if ( is_wp_error( $devtask_cc_result ) ) {
+		$devtask_cc_card_args['error'] = $devtask_cc_result->get_error_message();
+	} else {
+		$devtask_cc_card_args['result'] = $devtask_cc_result;
+	}
+
+	$devtask_cc_ssr_html = devtask_cc_get_card_html( $devtask_cc_card_args );
+}
+
 /**HTML + data-config
 PHP configuration ko HTML element ke through TypeScript tak bhejta hai. */
 ?>
 
-<div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> data-config="<?php echo esc_attr( wp_json_encode( $devtask_cc_config ) ); ?>">
-	<noscript>
-		<p><?php esc_html_e( 'Please enable JavaScript to use the currency converter.', 'currency-converter' ); ?></p>
-	</noscript>
+<div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> data-config="<?php echo esc_attr( wp_json_encode( $devtask_cc_config ) ); ?>"<?php echo $devtask_cc_has_query ? ' data-ssr="1"' : ''; ?>>
+	<?php if ( $devtask_cc_has_query ) : ?>
+		<?php echo $devtask_cc_ssr_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	<?php else : ?>
+		<noscript>
+			<p><?php esc_html_e( 'Please enable JavaScript to use the currency converter.', 'currency-converter' ); ?></p>
+		</noscript>
+	<?php endif; ?>
 </div>

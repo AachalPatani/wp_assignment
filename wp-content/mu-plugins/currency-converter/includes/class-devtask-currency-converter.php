@@ -162,13 +162,6 @@ class Devtask_Currency_Converter {
 	/**
 	 * Validates the amount and returns it as a clean string.
 	 *
-	 * @param mixed  $amount Raw amount.
-	 * @param string $code   Source currency code (already validated).
-	 * @return string|WP_Error
-	 */
-	/**
-	 * Validates the amount and returns it as a clean string.
-	 *
 	 * @param mixed $amount Raw amount.
 	 * @return string|WP_Error
 	 */

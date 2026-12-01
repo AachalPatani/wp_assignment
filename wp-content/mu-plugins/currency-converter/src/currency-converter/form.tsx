@@ -6,7 +6,13 @@ import type { ConverterConfig, ConvertResponse } from './types';
 interface Props {
 	config: ConverterConfig;
 	idPrefix: string;
+	navigateOnSubmit?: boolean;
 	onConverted: ( html: string ) => void;
+}
+
+export interface MountOptions {
+	initialSsr?: boolean;
+	navigateOnSubmit?: boolean;
 }
 
 interface FormValues {
@@ -16,6 +22,20 @@ interface FormValues {
 }
 
 const REQUEST_TIMEOUT = 10000;
+
+/**
+ * Navigates to the current page with conversion query parameters so WordPress
+ * renders the PHP SSR template into the full HTML document response.
+ *
+ * @param values Submitted amount and currencies.
+ */
+function navigateToConversion( values: FormValues ): void {
+	const url = new URL( window.location.href );
+	url.searchParams.set( 'devtask_amount', values.amount );
+	url.searchParams.set( 'devtask_from', values.from );
+	url.searchParams.set( 'devtask_to', values.to );
+	window.location.assign( url.toString() );
+}
 
 /**
  * Sends conversion values to the WordPress REST endpoint and returns the rendered PHP HTML.
@@ -95,14 +115,16 @@ async function fetchConvertedHtml(
 /**
  * Initial form rendered in TypeScript before the first conversion.
  *
- * @param props             Component props.
- * @param props.config      Converter configuration passed from PHP.
- * @param props.idPrefix    Unique DOM ID prefix for multiple block instances.
- * @param props.onConverted Callback invoked with server-rendered PHP HTML on submit.
+ * @param props                  Component props.
+ * @param props.config           Converter configuration passed from PHP.
+ * @param props.idPrefix         Unique DOM ID prefix for multiple block instances.
+ * @param props.navigateOnSubmit Whether submit reloads via URL query params for PHP SSR.
+ * @param props.onConverted      Callback invoked with server-rendered PHP HTML on submit.
  */
 export function CurrencyConverterForm( {
 	config,
 	idPrefix,
+	navigateOnSubmit = false,
 	onConverted,
 }: Props ) {
 	const [ amount, setAmount ] = useState( '' );
@@ -121,6 +143,11 @@ export function CurrencyConverterForm( {
 		isSubmitting.current = true;
 		setIsLoading( true );
 		setError( '' );
+
+		if ( navigateOnSubmit ) {
+			navigateToConversion( { amount, from, to } );
+			return;
+		}
 
 		try {
 			const html = await fetchConvertedHtml(
@@ -241,26 +268,20 @@ export function CurrencyConverterForm( {
  * @param container Target DOM element.
  * @param config    Converter configuration.
  * @param idPrefix  Unique DOM ID prefix for the block instance.
+ * @param options   Optional SSR hydration and navigation flags.
  */
 export function mountCurrencyConverter(
 	container: HTMLElement,
 	config: ConverterConfig,
-	idPrefix: string
+	idPrefix: string,
+	options: MountOptions = {}
 ): () => void {
+	const { initialSsr = false, navigateOnSubmit = false } = options;
 	let destroyed = false;
 	let inFlight = false;
-	let root: ReturnType< typeof createRoot > | null = createRoot( container );
+	let root: ReturnType< typeof createRoot > | null = null;
 
-	const showPhpTemplate = ( html: string ) => {
-		if ( destroyed ) {
-			return;
-		}
-		if ( root ) {
-			root.unmount();
-			root = null;
-		}
-		container.innerHTML = html;
-
+	const bindPhpForm = () => {
 		const form =
 			container.querySelector< HTMLFormElement >( '.devtask-cc__form' );
 		if ( ! form ) {
@@ -294,15 +315,21 @@ export function mountCurrencyConverter(
 			}
 
 			const data = new FormData( form );
+			const values: FormValues = {
+				amount: String( data.get( 'amount' ) ?? '' ),
+				from: String( data.get( 'from' ) ?? '' ),
+				to: String( data.get( 'to' ) ?? '' ),
+			};
+
+			if ( navigateOnSubmit ) {
+				navigateToConversion( values );
+				return;
+			}
 
 			try {
 				const nextHtml = await fetchConvertedHtml(
 					config.restUrl,
-					{
-						amount: String( data.get( 'amount' ) ?? '' ),
-						from: String( data.get( 'from' ) ?? '' ),
-						to: String( data.get( 'to' ) ?? '' ),
-					},
+					values,
 					idPrefix
 				);
 				showPhpTemplate( nextHtml );
@@ -330,14 +357,32 @@ export function mountCurrencyConverter(
 		} );
 	};
 
-	container.replaceChildren();
-	root.render(
-		<CurrencyConverterForm
-			config={ config }
-			idPrefix={ idPrefix }
-			onConverted={ showPhpTemplate }
-		/>
-	);
+	const showPhpTemplate = ( html: string ) => {
+		if ( destroyed ) {
+			return;
+		}
+		if ( root ) {
+			root.unmount();
+			root = null;
+		}
+		container.innerHTML = html;
+		bindPhpForm();
+	};
+
+	if ( initialSsr ) {
+		bindPhpForm();
+	} else {
+		root = createRoot( container );
+		container.replaceChildren();
+		root.render(
+			<CurrencyConverterForm
+				config={ config }
+				idPrefix={ idPrefix }
+				navigateOnSubmit={ navigateOnSubmit }
+				onConverted={ showPhpTemplate }
+			/>
+		);
+	}
 
 	return () => {
 		destroyed = true;
