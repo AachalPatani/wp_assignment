@@ -15,13 +15,23 @@
 
 defined( 'ABSPATH' ) || exit;
 ?>
+<?php
+$devtask_cc_from_name   = $id_prefix . '_from';
+$devtask_cc_amount_name = $id_prefix . '_amount';
+$devtask_cc_to_name     = $id_prefix . '_to';
+$devtask_cc_skip_keys   = array(
+	$devtask_cc_from_name,
+	$devtask_cc_amount_name,
+	$devtask_cc_to_name,
+);
+?>
 <div class="devtask-cc">
 	<h3 class="devtask-cc__title"><?php esc_html_e( 'Currency Converter — Rendered by PHP', 'currency-converter' ); ?></h3>
 	<form class="devtask-cc__form" method="get" novalidate>
 		<?php
-		// Preserve non-converter query params (e.g. ?page_id=...) on native GET submit.
+		// Preserve other query params (e.g. ?page_id=... or other block instances) on native GET submit.
 		foreach ( $_GET as $devtask_cc_param_key => $devtask_cc_param_value ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( in_array( $devtask_cc_param_key, array( 'devtask_amount', 'devtask_from', 'devtask_to' ), true ) || ! is_scalar( $devtask_cc_param_value ) ) {
+			if ( in_array( $devtask_cc_param_key, $devtask_cc_skip_keys, true ) || ! is_scalar( $devtask_cc_param_value ) ) {
 				continue;
 			}
 			?>
@@ -29,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php endforeach; ?>
 		<div class="devtask-cc__field">
 			<label for="<?php echo esc_attr( $id_prefix ); ?>-from"><?php esc_html_e( 'Send from', 'currency-converter' ); ?></label>
-			<select id="<?php echo esc_attr( $id_prefix ); ?>-from" name="devtask_from">
+			<select id="<?php echo esc_attr( $id_prefix ); ?>-from" name="<?php echo esc_attr( $devtask_cc_from_name ); ?>">
 				<?php foreach ( $currencies as $code => $currency ) : ?>
 					<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $values['from'], $code ); ?>><?php echo esc_html( $currency['country'] . ' - ' . $code ); ?></option>
 				<?php endforeach; ?>
@@ -38,12 +48,12 @@ defined( 'ABSPATH' ) || exit;
 
 		<div class="devtask-cc__field">
 			<label for="<?php echo esc_attr( $id_prefix ); ?>-amount"><?php esc_html_e( 'Amount', 'currency-converter' ); ?></label>
-			<input id="<?php echo esc_attr( $id_prefix ); ?>-amount" name="devtask_amount" type="text" inputmode="decimal" autocomplete="off" value="<?php echo esc_attr( $values['amount'] ); ?>">
+			<input id="<?php echo esc_attr( $id_prefix ); ?>-amount" name="<?php echo esc_attr( $devtask_cc_amount_name ); ?>" type="text" inputmode="decimal" autocomplete="off" value="<?php echo esc_attr( $values['amount'] ); ?>">
 		</div>
 
 		<div class="devtask-cc__field">
 			<label for="<?php echo esc_attr( $id_prefix ); ?>-to"><?php esc_html_e( 'Send to', 'currency-converter' ); ?></label>
-			<select id="<?php echo esc_attr( $id_prefix ); ?>-to" name="devtask_to">
+			<select id="<?php echo esc_attr( $id_prefix ); ?>-to" name="<?php echo esc_attr( $devtask_cc_to_name ); ?>">
 				<?php foreach ( $currencies as $code => $currency ) : ?>
 					<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $values['to'], $code ); ?>><?php echo esc_html( $currency['country'] . ' - ' . $code ); ?></option>
 				<?php endforeach; ?>

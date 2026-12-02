@@ -24,18 +24,20 @@ interface FormValues {
 }
 
 /**
- * Navigates to the current page with conversion query parameters so WordPress
- * renders the PHP SSR template into the full HTML document response.
+ * Navigates to the current page with instance-scoped conversion query parameters
+ * so WordPress renders the PHP SSR template only for the submitted block.
  *
- * @param values Submitted amount and currencies.
+ * @param values   Submitted amount and currencies.
+ * @param idPrefix Unique DOM ID prefix for the submitted block instance.
  */
-function navigateToConversion( values: FormValues ): void {
+function navigateToConversion( values: FormValues, idPrefix: string ): void {
 	//yeh functions url,searchparams etc yeh js ke browser Web API ka part hai
 	const url = new URL( window.location.href );
+	//WordPress ne pehle block ke liye devtask-cc-1 ID prefix generate kiya. ex-devtask-cc-1_amount
 	//Agar same key already present hai, toh set() uski value update kar deta hai. Duplicate parameter add nahi karta.
-	url.searchParams.set( 'devtask_amount', values.amount );
-	url.searchParams.set( 'devtask_from', values.from );
-	url.searchParams.set( 'devtask_to', values.to );
+	url.searchParams.set( `${ idPrefix }_amount`, values.amount );
+	url.searchParams.set( `${ idPrefix }_from`, values.from );
+	url.searchParams.set( `${ idPrefix }_to`, values.to );
 	/**window.location.assign() browser ko us URL par navigate karwata hai.
 	Browser nayi request bhejta hai aur page reload hota hai. */
 	window.location.assign( url.toString() );
@@ -69,7 +71,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 		/**isLoading true ho jayega.
 		Iske wajah se UI mein loading indicator aur disabled controls show honge. */
 		setIsLoading( true );
-		navigateToConversion( { amount, from, to } );
+		navigateToConversion( { amount, from, to }, idPrefix );
 	};
 
 	const options = config.currencies.map( ( currency ) => (

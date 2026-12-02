@@ -264,19 +264,54 @@ $ssr_block = devtask_cc_with_mocked_http(
 		);
 	},
 	function () {
-		$_GET['devtask_amount'] = '100';
-		$_GET['devtask_from']   = 'USD';
-		$_GET['devtask_to']     = 'INR';
+		// Next render_block() call receives devtask-cc-3 (after block_1 and block_2).
+		$_GET['devtask-cc-3_amount'] = '100';
+		$_GET['devtask-cc-3_from']   = 'USD';
+		$_GET['devtask-cc-3_to']     = 'INR';
 		try {
 			return render_block( array( 'blockName' => 'devtask/currency-converter', 'attrs' => array() ) );
 		} finally {
-			unset( $_GET['devtask_amount'], $_GET['devtask_from'], $_GET['devtask_to'] );
+			unset( $_GET['devtask-cc-3_amount'], $_GET['devtask-cc-3_from'], $_GET['devtask-cc-3_to'] );
 		}
 	}
 );
 devtask_cc_assert_contains( 'data-ssr="1"', $ssr_block, 'Query-param block render marks container as SSR' );
 devtask_cc_assert_contains( 'Currency Converter — Rendered by PHP', $ssr_block, 'Query-param block render outputs PHP template HTML' );
 devtask_cc_assert_contains( '₹9,247.00 INR', $ssr_block, 'Query-param block render shows converted amount in HTML' );
+
+// 7. Multiple block instances remain independent on SSR query-param submit.
+$multi_blocks = devtask_cc_with_mocked_http(
+	function () {
+		return array(
+			'response' => array( 'code' => 200 ),
+			'body'     => wp_json_encode(
+				array(
+					'date'  => '2026-12-01',
+					'base'  => 'USD',
+					'quote' => 'INR',
+					'rate'  => 92.47,
+				)
+			),
+		);
+	},
+	function () {
+		// Next two render_block() calls will receive devtask-cc-4 and devtask-cc-5.
+		$_GET['devtask-cc-4_amount'] = '100';
+		$_GET['devtask-cc-4_from']   = 'USD';
+		$_GET['devtask-cc-4_to']     = 'INR';
+		try {
+			return array(
+				render_block( array( 'blockName' => 'devtask/currency-converter', 'attrs' => array() ) ),
+				render_block( array( 'blockName' => 'devtask/currency-converter', 'attrs' => array() ) ),
+			);
+		} finally {
+			unset( $_GET['devtask-cc-4_amount'], $_GET['devtask-cc-4_from'], $_GET['devtask-cc-4_to'] );
+		}
+	}
+);
+devtask_cc_assert_contains( 'data-ssr="1"', $multi_blocks[0], 'First block renders PHP SSR when its instance params are submitted' );
+devtask_cc_assert( false === strpos( $multi_blocks[1], 'data-ssr="1"' ), 'Second block stays unsubmitted when only first block is converted' );
+devtask_cc_assert( false === strpos( $multi_blocks[1], 'Currency Converter — Rendered by PHP' ), 'Second block does not show first block PHP result' );
 
 echo "\nSummary: {$devtask_passed} passed, {$devtask_failed} failed.\n";
 exit( $devtask_failed > 0 ? 1 : 0 );

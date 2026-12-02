@@ -18,7 +18,7 @@ foreach ( $devtask_cc_currencies as $devtask_cc_code => $devtask_cc_currency ) {
 	);
 }
 
-/**WordPress provides a function called wp_unique_id().
+/**WordPress ka built-in function hai - wp_unique_id().
 It generates a unique ID with the given prefix.(jaise `'devtask-cc-1'`, `'devtask-cc-2'`), taaki agar ek hi page par 2 converter blocks hon toh unke HTML `<input>` / `<label>` IDs aapas mein takrayein nahi. */
 $devtask_cc_id_prefix = wp_unique_id( 'devtask-cc-' );
 
@@ -33,16 +33,20 @@ $devtask_cc_config = array(
 	'idPrefix'    => $devtask_cc_id_prefix,
 );
 
-/**($devtask_cc_has_query): Check karta hai ki URL mein conversion params (?devtask_amount=...) hain ya nahi.
+/**($devtask_cc_has_query): Check karta hai ki URL mein is block instance ke conversion params (?devtask-cc-1_amount=...) hain ya nahi.
 Normal page load par yeh false rehta hai, isliye pehle TypeScript form hi aata hai */
-$devtask_cc_has_query = isset( $_GET['devtask_amount'] ) || isset( $_GET['devtask_from'] ) || isset( $_GET['devtask_to'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$devtask_cc_amount_key = $devtask_cc_id_prefix . '_amount';
+$devtask_cc_from_key   = $devtask_cc_id_prefix . '_from';
+$devtask_cc_to_key     = $devtask_cc_id_prefix . '_to';
+
+$devtask_cc_has_query = isset( $_GET[ $devtask_cc_amount_key ] ) || isset( $_GET[ $devtask_cc_from_key ] ) || isset( $_GET[ $devtask_cc_to_key ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $devtask_cc_ssr_html  = '';
 
 if ( $devtask_cc_has_query ) {
 	$devtask_cc_values = array(
-		'amount' => isset( $_GET['devtask_amount'] ) ? sanitize_text_field( wp_unslash( $_GET['devtask_amount'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		'from'   => isset( $_GET['devtask_from'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['devtask_from'] ) ) ) : 'USD', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		'to'     => isset( $_GET['devtask_to'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['devtask_to'] ) ) ) : 'INR', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		'amount' => isset( $_GET[ $devtask_cc_amount_key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $devtask_cc_amount_key ] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		'from'   => isset( $_GET[ $devtask_cc_from_key ] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET[ $devtask_cc_from_key ] ) ) ) : 'USD', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		'to'     => isset( $_GET[ $devtask_cc_to_key ] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET[ $devtask_cc_to_key ] ) ) ) : 'INR', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	);
 
 	/**navigateOnSubmit: true ke saath page reload hota hai (GET .../12-2/?devtask_amount=...), tab browser REST API (/wp-json/devtask/v1/convert) call nahi karta.
