@@ -25,10 +25,9 @@ function isConfig( value: unknown ): value is ConverterConfig {
 	}
 
 	//Object Destructuring
-	const { restUrl, currencies, defaultFrom, defaultTo } = value;
+	const { currencies, defaultFrom, defaultTo } = value;
 
 	return (
-		typeof restUrl === 'string' &&
 		typeof defaultFrom === 'string' &&
 		typeof defaultTo === 'string' &&
 		Array.isArray( currencies ) &&

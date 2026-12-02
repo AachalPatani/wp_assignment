@@ -3,7 +3,6 @@ import { parseConfig } from '../config';
 
 describe( 'parseConfig', () => {
 	const validConfig = {
-		restUrl: 'http://localhost/wp-json/devtask/v1/convert',
 		currencies: [
 			{ code: 'USD', label: 'United States - USD' },
 			{ code: 'INR', label: 'India - INR' },
@@ -27,7 +26,9 @@ describe( 'parseConfig', () => {
 	} );
 
 	it( 'returns null when required fields or currencies are missing', () => {
-		expect( parseConfig( JSON.stringify( { restUrl: '/x' } ) ) ).toBeNull();
+		expect(
+			parseConfig( JSON.stringify( { defaultFrom: 'USD' } ) )
+		).toBeNull();
 		expect(
 			parseConfig(
 				JSON.stringify( {

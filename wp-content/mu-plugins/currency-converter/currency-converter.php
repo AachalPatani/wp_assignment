@@ -17,10 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// yeh 4 helper files load hoti hain (`require_once`)
+// Yeh 3 helper files load hoti hain (require_once).
 require_once __DIR__ . '/includes/class-devtask-rates-client.php';
 require_once __DIR__ . '/includes/class-devtask-currency-converter.php';
-require_once __DIR__ . '/includes/rest-route.php';
 require_once __DIR__ . '/includes/render-template.php';
 /**
  * Registers the block(s) metadata from the `blocks-manifest.php` and registers the block type(s)

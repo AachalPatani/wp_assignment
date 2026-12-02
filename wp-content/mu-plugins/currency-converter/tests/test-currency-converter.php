@@ -76,14 +76,11 @@ function devtask_cc_with_mocked_http( $http_mock, $fn ) {
 	}
 }
 
-// 1. Block and REST route registration.
+// 1. Block registration.
 devtask_cc_assert(
 	WP_Block_Type_Registry::get_instance()->is_registered( 'devtask/currency-converter' ),
 	'Block devtask/currency-converter is registered'
 );
-
-$routes = rest_get_server()->get_routes();
-devtask_cc_assert( isset( $routes['/devtask/v1/convert'] ), 'REST route /devtask/v1/convert is registered' );
 
 // 2. Initial block render and distinct instance IDs for multiple blocks.
 $block_1 = render_block( array( 'blockName' => 'devtask/currency-converter', 'attrs' => array() ) );
@@ -188,9 +185,9 @@ $bad_rate_res = devtask_cc_with_mocked_http(
 );
 devtask_cc_assert( is_wp_error( $bad_rate_res ) && 'rates_invalid_response' === $bad_rate_res->get_error_code(), 'Rejects non-positive exchange rate' );
 
-// 5. Accurate conversion, precision, caching, and REST SSR HTML output.
+// 5. Accurate conversion, precision, caching, and PHP SSR template HTML output.
 $http_calls = 0;
-$rest_out   = devtask_cc_with_mocked_http(
+$conv_out   = devtask_cc_with_mocked_http(
 	function ( $preempt, $args, $url ) use ( &$http_calls ) {
 		++$http_calls;
 		if ( false !== strpos( $url, '/USD/JPY' ) ) {
@@ -219,34 +216,41 @@ $rest_out   = devtask_cc_with_mocked_http(
 		);
 	},
 	function () use ( $converter ) {
-		$req = new WP_REST_Request( 'POST', '/devtask/v1/convert' );
-		$req->set_param( 'amount', '100.50' );
-		$req->set_param( 'from', 'USD' );
-		$req->set_param( 'to', 'INR' );
-		$req->set_param( 'idPrefix', 'devtask-cc-9' );
-		$res = rest_get_server()->dispatch( $req );
+		$result = $converter->convert( '100.50', 'USD', 'INR' );
+		$html   = is_wp_error( $result ) ? '' : devtask_cc_get_card_html(
+			array(
+				'id_prefix' => 'devtask-cc-9',
+				'values'    => array(
+					'amount' => '100.50',
+					'from'   => 'USD',
+					'to'     => 'INR',
+				),
+				'result'    => $result,
+			)
+		);
 
 		$cached_call = $converter->convert( '50', 'USD', 'INR' );
 		$jpy_call    = $converter->convert( '10', 'USD', 'JPY' );
 
 		return array(
-			'status' => $res->get_status(),
-			'data'   => $res->get_data(),
+			'result' => $result,
+			'html'   => $html,
 			'cached' => $cached_call,
 			'jpy'    => $jpy_call,
 		);
 	}
 );
 
-$rest_data = $rest_out['data'];
-devtask_cc_assert( 200 === $rest_out['status'] && 9293.24 === $rest_data['converted'], 'REST conversion calculates decimals accurately (100.50 * 92.47 = 9293.24)' );
-devtask_cc_assert_contains( 'Currency Converter — Rendered by PHP', $rest_data['html'], 'REST response renders PHP template heading' );
-devtask_cc_assert_contains( '₹9,293.24 INR', $rest_data['html'], 'SSR HTML shows formatted converted amount' );
-devtask_cc_assert_contains( 'United States (USD)', $rest_data['html'], 'SSR HTML shows source country and currency' );
-devtask_cc_assert_contains( 'India (INR)', $rest_data['html'], 'SSR HTML shows destination country and currency' );
-devtask_cc_assert_contains( '1 USD = 92.47 INR', $rest_data['html'], 'SSR HTML shows exchange rate used' );
-devtask_cc_assert( ! is_wp_error( $rest_out['cached'] ) && 2 === $http_calls, 'Transient cache avoids repeat HTTP calls for same pair' );
-devtask_cc_assert( ! is_wp_error( $rest_out['jpy'] ) && '¥1,525 JPY' === $rest_out['jpy']['converted_formatted'], 'JPY formats with 0 decimal places' );
+$conv_result = $conv_out['result'];
+$conv_html   = $conv_out['html'];
+devtask_cc_assert( ! is_wp_error( $conv_result ) && 9293.24 === $conv_result['converted'], 'Conversion calculates decimals accurately (100.50 * 92.47 = 9293.24)' );
+devtask_cc_assert_contains( 'Currency Converter — Rendered by PHP', $conv_html, 'PHP template renders PHP heading' );
+devtask_cc_assert_contains( '₹9,293.24 INR', $conv_html, 'SSR HTML shows formatted converted amount' );
+devtask_cc_assert_contains( 'United States (USD)', $conv_html, 'SSR HTML shows source country and currency' );
+devtask_cc_assert_contains( 'India (INR)', $conv_html, 'SSR HTML shows destination country and currency' );
+devtask_cc_assert_contains( '1 USD = 92.47 INR', $conv_html, 'SSR HTML shows exchange rate used' );
+devtask_cc_assert( ! is_wp_error( $conv_out['cached'] ) && 2 === $http_calls, 'Transient cache avoids repeat HTTP calls for same pair' );
+devtask_cc_assert( ! is_wp_error( $conv_out['jpy'] ) && '¥1,525 JPY' === $conv_out['jpy']['converted_formatted'], 'JPY formats with 0 decimal places' );
 
 // 6. Query-param SSR block render for View Page Source inspection.
 $ssr_block = devtask_cc_with_mocked_http(

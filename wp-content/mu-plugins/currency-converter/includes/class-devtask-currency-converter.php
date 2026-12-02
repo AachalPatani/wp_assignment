@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Devtask_Currency_Converter {
 
-		/**
+	/**
 	 * Supported currencies, keyed by ISO 4217 code.
 	 *
 	 * @var array
@@ -74,7 +74,7 @@ class Devtask_Currency_Converter {
 		);
 	}
 
-    	/**
+	/**
 	 * Validates the input, fetches the rate and returns the conversion result.
 	 *
 	 * @param mixed $amount Raw amount from the request.
@@ -82,29 +82,32 @@ class Devtask_Currency_Converter {
 	 * @param mixed $to     Raw destination currency code.
 	 * @return array|WP_Error
 	 */
-
-		/**Ye function teen important kaam karta hai:
-
-			1. User ke amount aur currency ko validate karta hai.
-			2.DevTask_Rates_Client ke through Frankfurt API se exchange rate mangwata hai.
-			3.Amount ko exchange rate se multiply karke final conversion result return karta hai. */
 	public function convert( $amount, $from, $to ) {
+		/*
+		 * Ye function teen important kaam karta hai:
+		 *
+		 * 1. User ke amount aur currency ko validate karta hai.
+		 * 2. DevTask_Rates_Client ke through Frankfurt API se exchange rate mangwata hai.
+		 * 3. Amount ko exchange rate se multiply karke final conversion result return karta hai.
+		 */
 		$input = $this->validate( $amount, $from, $to );
 
 		if ( is_wp_error( $input ) ) {
 			return $input;
 		}
 
-		// Exchange rate fetch karna
-		/**Yahan tum DevTask_Rates_Client class ke object ka use kar rahe ho.
-		Yaad hai constructor mein humne ye save kiya tha? */
+		// Exchange rate fetch karna.
+		/*
+		 * Yahan tum DevTask_Rates_Client class ke object ka use kar rahe ho.
+		 * Yaad hai constructor mein humne ye save kiya tha?
+		 */
 		$rate = $this->rates->get_rate( $input['from'], $input['to'] );
 
 		if ( is_wp_error( $rate ) ) {
 			return $rate;
 		}
 
-		//Ab round() function result ko destination currency ke decimal places ke according round karta hai.
+		// Ab round() function result ko destination currency ke decimal places ke according round karta hai.
 		$converted = round( (float) $input['amount'] * $rate['rate'], $this->currencies[ $input['to'] ]['decimals'] );
 
 		if ( ! is_finite( $converted ) ) {
@@ -142,7 +145,7 @@ class Devtask_Currency_Converter {
 			return $code . ' ' . $number;
 		}
 
-		//ctype_alpha() checks whether all characters in a string are alphabetic letters.
+		// ctype_alpha() checks whether all characters in a string are alphabetic letters.
 		$gap = ctype_alpha( $symbol ) ? ' ' : '';
 
 		return $symbol . $gap . $number . ' ' . $code;
@@ -155,7 +158,7 @@ class Devtask_Currency_Converter {
 	 * @return string
 	 */
 	private function format_rate( $rate ) {
-		//rtrim() removes characters from the right side of a string.
+		// rtrim() removes characters from the right side of a string.
 		return rtrim( rtrim( number_format( $rate, 6, '.', '' ), '0' ), '.' );
 	}
 
@@ -202,10 +205,9 @@ class Devtask_Currency_Converter {
 	}
 
 	/**
-	 * Turns a raw value into an upper-case currency code.
+	 * Extra spaces remove karega.
 	 *
-	 * The result is only ever compared against the allow-list, so it
-	 * never reaches output or the database unchecked.
+	 * Lowercase letters ko uppercase karega.
 	 *
 	 * @param mixed $code Raw value.
 	 * @return string
