@@ -1,6 +1,5 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import { useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 import './editor.scss';
 
 /**
@@ -50,15 +49,12 @@ export default function Edit( { clientId }: { clientId: string } ) {
 		<div { ...blockProps }>
 			<div className="devtask-cc">
 				<h3 className="devtask-cc__title">
-					{ __(
-						'Currency Converter — Rendered by TypeScript',
-						'currency-converter'
-					) }
+					Currency Converter — Rendered by TypeScript
 				</h3>
 				<div className="devtask-cc__form">
 					<div className="devtask-cc__field">
 						<label htmlFor={ `${ idPrefix }-from` }>
-							{ __( 'Send from', 'currency-converter' ) }
+							Send from
 						</label>
 						<select
 							id={ `${ idPrefix }-from` }
@@ -73,7 +69,7 @@ export default function Edit( { clientId }: { clientId: string } ) {
 
 					<div className="devtask-cc__field">
 						<label htmlFor={ `${ idPrefix }-amount` }>
-							{ __( 'Amount', 'currency-converter' ) }
+							Amount
 						</label>
 						<input
 							id={ `${ idPrefix }-amount` }
@@ -89,7 +85,7 @@ export default function Edit( { clientId }: { clientId: string } ) {
 
 					<div className="devtask-cc__field">
 						<label htmlFor={ `${ idPrefix }-to` }>
-							{ __( 'Send to', 'currency-converter' ) }
+							Send to
 						</label>
 						<select
 							id={ `${ idPrefix }-to` }
@@ -103,7 +99,7 @@ export default function Edit( { clientId }: { clientId: string } ) {
 					</div>
 
 					<button type="button" className="devtask-cc__button">
-						{ __( 'Convert', 'currency-converter' ) }
+						Convert
 					</button>
 				</div>
 			</div>

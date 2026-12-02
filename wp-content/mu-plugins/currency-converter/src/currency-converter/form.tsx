@@ -8,7 +8,6 @@ Browser ko naye URL par navigate karwana, jisse page reload ho aur PHP conversio
 /**TypeScript ko isi div ke andar Currency Converter ka UI dikhana hai.
 Uske liye createRoot() use hota hai. */
 import { createRoot, useRef, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 import type { SubmitEvent } from 'react';
 import type { ConverterConfig } from './types';
 
@@ -83,10 +82,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	return (
 		<div className="devtask-cc">
 			<h3 className="devtask-cc__title">
-				{ __(
-					'Currency Converter — Rendered by TypeScript',
-					'currency-converter'
-				) }
+				Currency Converter — Rendered by TypeScript
 			</h3>
 			<form
 				className="devtask-cc__form"
@@ -95,7 +91,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 			>
 				<div className="devtask-cc__field">
 					<label htmlFor={ `${ idPrefix }-from` }>
-						{ __( 'Send from', 'currency-converter' ) }
+						Send from
 					</label>
 					<select
 						id={ `${ idPrefix }-from` }
@@ -109,7 +105,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 
 				<div className="devtask-cc__field">
 					<label htmlFor={ `${ idPrefix }-amount` }>
-						{ __( 'Amount', 'currency-converter' ) }
+						Amount
 					</label>
 					<input
 						id={ `${ idPrefix }-amount` }
@@ -125,7 +121,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 
 				<div className="devtask-cc__field">
 					<label htmlFor={ `${ idPrefix }-to` }>
-						{ __( 'Send to', 'currency-converter' ) }
+						Send to
 					</label>
 					<select
 						id={ `${ idPrefix }-to` }
@@ -142,21 +138,12 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 					className="devtask-cc__button"
 					disabled={ isLoading }
 				>
-					{ isLoading
-						? __( 'Converting…', 'currency-converter' )
-						: __( 'Convert', 'currency-converter' ) }
+					{ isLoading ? 'Converting…' : 'Convert' }
 				</button>
 			</form>
 
 			<div className="devtask-cc__feedback">
-				{ isLoading && (
-					<p>
-						{ __(
-							'Fetching exchange rate…',
-							'currency-converter'
-						) }
-					</p>
-				) }
+				{ isLoading && <p>Fetching exchange rate…</p> }
 			</div>
 		</div>
 	);

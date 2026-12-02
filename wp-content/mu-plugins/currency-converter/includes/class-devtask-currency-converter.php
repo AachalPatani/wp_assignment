@@ -50,15 +50,15 @@ class Devtask_Currency_Converter {
 		$to   = $this->normalise_code( $to );
 
 		if ( ! isset( $this->currencies[ $from ] ) ) {
-			return $this->error( 'unsupported_from', __( 'Please choose a supported currency to send from.', 'currency-converter' ) );
+			return $this->error( 'unsupported_from', 'Please choose a supported currency to send from.' );
 		}
 
 		if ( ! isset( $this->currencies[ $to ] ) ) {
-			return $this->error( 'unsupported_to', __( 'Please choose a supported currency to send to.', 'currency-converter' ) );
+			return $this->error( 'unsupported_to', 'Please choose a supported currency to send to.' );
 		}
 
 		if ( $from === $to ) {
-			return $this->error( 'same_currency', __( 'Please choose two different currencies.', 'currency-converter' ) );
+			return $this->error( 'same_currency', 'Please choose two different currencies.' );
 		}
 
 		$clean_amount = $this->validate_amount( $amount );
@@ -111,7 +111,7 @@ class Devtask_Currency_Converter {
 		$converted = round( (float) $input['amount'] * $rate['rate'], $this->currencies[ $input['to'] ]['decimals'] );
 
 		if ( ! is_finite( $converted ) ) {
-			return $this->error( 'invalid_amount', __( 'Please enter a valid number, for example 100 or 100.50.', 'currency-converter' ) );
+			return $this->error( 'invalid_amount', 'Please enter a valid number, for example 100 or 100.50.' );
 		}
 
 		return array(
@@ -174,31 +174,31 @@ class Devtask_Currency_Converter {
 		}
 
 		if ( ! is_string( $amount ) ) {
-			return $this->error( 'invalid_amount', __( 'Please enter a valid number, for example 100 or 100.50.', 'currency-converter' ) );
+			return $this->error( 'invalid_amount', 'Please enter a valid number, for example 100 or 100.50.' );
 		}
 
 		$amount = trim( $amount );
 
 		if ( '' === $amount ) {
-			return $this->error( 'empty_amount', __( 'Please enter an amount.', 'currency-converter' ) );
+			return $this->error( 'empty_amount', 'Please enter an amount.' );
 		}
 
 		if ( ! preg_match( '/^[+-]?(?:\d+\.?\d*|\.\d+)$/', $amount ) ) {
-			return $this->error( 'invalid_amount', __( 'Please enter a valid number, for example 100 or 100.50.', 'currency-converter' ) );
+			return $this->error( 'invalid_amount', 'Please enter a valid number, for example 100 or 100.50.' );
 		}
 
 		$value = (float) $amount;
 
 		if ( ! is_finite( $value ) ) {
-			return $this->error( 'invalid_amount', __( 'Please enter a valid number, for example 100 or 100.50.', 'currency-converter' ) );
+			return $this->error( 'invalid_amount', 'Please enter a valid number, for example 100 or 100.50.' );
 		}
 
 		if ( $value < 0 ) {
-			return $this->error( 'negative_amount', __( 'The amount cannot be negative.', 'currency-converter' ) );
+			return $this->error( 'negative_amount', 'The amount cannot be negative.' );
 		}
 
 		if ( 0.0 === $value ) {
-			return $this->error( 'zero_amount', __( 'The amount must be greater than zero.', 'currency-converter' ) );
+			return $this->error( 'zero_amount', 'The amount must be greater than zero.' );
 		}
 
 		return $amount;

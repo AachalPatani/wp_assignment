@@ -35,7 +35,7 @@ $devtask_cc_skip_keys = array(
 
 <div class="devtask-cc">
 	<h3 class="devtask-cc__title">
-		<?php esc_html_e( 'Currency Converter — Rendered by PHP', 'currency-converter' ); ?>
+		Currency Converter — Rendered by PHP
 	</h3>
 
 	<form class="devtask-cc__form" method="get" novalidate>
@@ -70,7 +70,7 @@ $devtask_cc_skip_keys = array(
 
 			<!-- The label's for attribute must match the select element's id. -->
 			<label for="<?php echo esc_attr( $id_prefix ); ?>-from">
-				<?php esc_html_e( 'Send from', 'currency-converter' ); ?>
+				Send from
 			</label>
 
 			<select id="<?php echo esc_attr( $id_prefix ); ?>-from" name="<?php echo esc_attr( $devtask_cc_from_name ); ?>">
@@ -89,7 +89,7 @@ $devtask_cc_skip_keys = array(
 
 		<div class="devtask-cc__field">
 			<label for="<?php echo esc_attr( $id_prefix ); ?>-amount">
-				<?php esc_html_e( 'Amount', 'currency-converter' ); ?>
+				Amount
 			</label>
 
 			<input
@@ -104,7 +104,7 @@ $devtask_cc_skip_keys = array(
 
 		<div class="devtask-cc__field">
 			<label for="<?php echo esc_attr( $id_prefix ); ?>-to">
-				<?php esc_html_e( 'Send to', 'currency-converter' ); ?>
+				Send to
 			</label>
 
 			<select id="<?php echo esc_attr( $id_prefix ); ?>-to" name="<?php echo esc_attr( $devtask_cc_to_name ); ?>">
@@ -133,7 +133,7 @@ $devtask_cc_skip_keys = array(
 		-->
 
 		<button type="submit" class="devtask-cc__button">
-			<?php esc_html_e( 'Convert', 'currency-converter' ); ?>
+			Convert
 		</button>
 
 	</form>
@@ -156,24 +156,24 @@ $devtask_cc_skip_keys = array(
 				</p>
 
 				<p>
-					<?php esc_html_e( 'Send from:', 'currency-converter' ); ?>
+					Send from:
 					<?php echo esc_html( $result['from_country'] . ' (' . $result['from'] . ')' ); ?>
 				</p>
 
 				<p>
-					<?php esc_html_e( 'Send to:', 'currency-converter' ); ?>
+					Send to:
 					<?php echo esc_html( $result['to_country'] . ' (' . $result['to'] . ')' ); ?>
 				</p>
 
 				<p>
-					<?php esc_html_e( 'Exchange rate:', 'currency-converter' ); ?>
+					Exchange rate:
 					<?php echo esc_html( '1 ' . $result['from'] . ' = ' . $result['rate_formatted'] . ' ' . $result['to'] ); ?>
 				</p>
 
 				<?php if ( '' !== $result['rate_date'] ) : ?>
 
 					<p>
-						<?php esc_html_e( 'Rate date:', 'currency-converter' ); ?>
+						Rate date:
 						<?php echo esc_html( $result['rate_date'] ); ?>
 					</p>
 

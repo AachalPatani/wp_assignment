@@ -94,7 +94,7 @@ if ( $devtask_cc_has_query ) {
 		<?php echo $devtask_cc_ssr_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php else : ?>
 		<noscript>
-			<p><?php esc_html_e( 'Please enable JavaScript to use the currency converter.', 'currency-converter' ); ?></p>
+			<p>Please enable JavaScript to use the currency converter.</p>
 		</noscript>
 	<?php endif; ?>
 </div>

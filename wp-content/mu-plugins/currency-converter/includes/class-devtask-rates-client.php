@@ -71,14 +71,14 @@ class Devtask_Rates_Client {
 			) {
 				return new WP_Error(
 					'rates_timeout',
-					__( 'The exchange rate request timed out. Please try again in a moment.', 'currency-converter' ),
+					'The exchange rate request timed out. Please try again in a moment.',
 					array( 'status' => 504 )
 				);
 			}
 
 			return new WP_Error(
 				'rates_unreachable',
-				__( 'We could not reach the exchange rate service. Please try again in a moment.', 'currency-converter' ),
+				'We could not reach the exchange rate service. Please try again in a moment.',
 				array( 'status' => 503 )
 			);
 		}
@@ -86,7 +86,7 @@ class Devtask_Rates_Client {
 		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
 			return new WP_Error(
 				'rates_api_failure',
-				__( 'The exchange rate service is not available right now. Please try again later.', 'currency-converter' ),
+				'The exchange rate service is not available right now. Please try again later.',
 				array( 'status' => 502 )
 			);
 		}
@@ -98,7 +98,7 @@ class Devtask_Rates_Client {
 		if ( null === $result ) {
 			return new WP_Error(
 				'rates_invalid_response',
-				__( 'The exchange rate service returned an unexpected response. Please try again later.', 'currency-converter' ),
+				'The exchange rate service returned an unexpected response. Please try again later.',
 				array( 'status' => 502 )
 			);
 		}
