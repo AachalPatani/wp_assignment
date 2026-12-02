@@ -1,3 +1,12 @@
+/**Is file ka kaam hai:
+Currency Converter ka UI banana.
+User se Amount, From aur To values lena.
+Convert button click hone par values collect karna.
+URL mein 3 query parameters add karna.
+Browser ko naye URL par navigate karwana, jisse page reload ho aur PHP conversion karke result dikhaye. */
+
+/**TypeScript ko isi div ke andar Currency Converter ka UI dikhana hai.
+Uske liye createRoot() use hota hai. */
 import { createRoot, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import type { SubmitEvent } from 'react';
@@ -6,11 +15,6 @@ import type { ConverterConfig } from './types';
 interface Props {
 	config: ConverterConfig;
 	idPrefix: string;
-	previewOnly?: boolean;
-}
-
-export interface MountOptions {
-	initialSsr?: boolean;
 }
 
 interface FormValues {
@@ -26,39 +30,44 @@ interface FormValues {
  * @param values Submitted amount and currencies.
  */
 function navigateToConversion( values: FormValues ): void {
+	//yeh functions url,searchparams etc yeh js ke browser Web API ka part hai
 	const url = new URL( window.location.href );
+	//Agar same key already present hai, toh set() uski value update kar deta hai. Duplicate parameter add nahi karta.
 	url.searchParams.set( 'devtask_amount', values.amount );
 	url.searchParams.set( 'devtask_from', values.from );
 	url.searchParams.set( 'devtask_to', values.to );
+	/**window.location.assign() browser ko us URL par navigate karwata hai.
+	Browser nayi request bhejta hai aur page reload hota hai. */
 	window.location.assign( url.toString() );
 }
 
 /**
  * Initial form rendered in TypeScript before the first conversion.
  *
- * @param props             Component props.
- * @param props.config      Converter configuration passed from PHP.
- * @param props.idPrefix    Unique DOM ID prefix for multiple block instances.
- * @param props.previewOnly Disables conversion actions when rendered as an editor UI preview.
+ * @param props          Component props.
+ * @param props.config   Converter configuration passed from PHP.
+ * @param props.idPrefix Unique DOM ID prefix for multiple block instances.
  */
-export function CurrencyConverterForm( {
-	config,
-	idPrefix,
-	previewOnly = false,
-}: Props ) {
+export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	const [ amount, setAmount ] = useState( '' );
 	const [ from, setFrom ] = useState( config.defaultFrom );
 	const [ to, setTo ] = useState( config.defaultTo );
 	const [ isLoading, setIsLoading ] = useState( false );
+	/**Ye variable track karta hai ki form already submit ho raha hai ya nahi.
+	Jab user Convert button click karta hai */
 	const isSubmitting = useRef( false );
 
+	/**Ye JavaScript ka arrow function hai. */
 	const handleSubmit = ( event: SubmitEvent< HTMLFormElement > ) => {
 		event.preventDefault();
-		if ( previewOnly || isSubmitting.current ) {
+		//Agar isSubmitting.current ki value true hai, toh stop and return 
+		if ( isSubmitting.current ) {
 			return;
 		}
 
 		isSubmitting.current = true;
+		/**isLoading true ho jayega.
+		Iske wajah se UI mein loading indicator aur disabled controls show honge. */
 		setIsLoading( true );
 		navigateToConversion( { amount, from, to } );
 	};
@@ -103,7 +112,6 @@ export function CurrencyConverterForm( {
 					<input
 						id={ `${ idPrefix }-amount` }
 						type="text"
-						inputMode="decimal"
 						autoComplete="off"
 						value={ amount }
 						onChange={ ( event ) =>
@@ -128,7 +136,7 @@ export function CurrencyConverterForm( {
 				</div>
 
 				<button
-					type={ previewOnly ? 'button' : 'submit' }
+					type="submit"
 					className="devtask-cc__button"
 					disabled={ isLoading }
 				>
@@ -153,80 +161,32 @@ export function CurrencyConverterForm( {
 }
 
 /**
- * Mounts the TypeScript form into a container, or binds submit navigation onto
- * the PHP-rendered SSR template when already present.
+ * Mounts the initial TypeScript form into a container.
  *
  * @param container Target DOM element.
  * @param config    Converter configuration.
  * @param idPrefix  Unique DOM ID prefix for the block instance.
- * @param options   Optional SSR hydration flag.
  */
 export function mountCurrencyConverter(
+	//container	HTML element jahan UI show hogi
+	/**HTMLElement kya hai?Ye browser DOM API ka TypeScript type hai.HTML element represent karta hai. */
 	container: HTMLElement,
 	config: ConverterConfig,
-	idPrefix: string,
-	options: MountOptions = {}
+	idPrefix: string
+	/**(): () => void ka meaning Ye TypeScript return type hai.
+Iska matlab:
+- Function ek doosra function return karega.
+- Returned function koi value return nahi karega. */
 ): () => void {
-	const { initialSsr = false } = options;
-	let inFlight = false;
-	let root: ReturnType< typeof createRoot > | null = null;
-
-	const bindPhpForm = () => {
-		const form =
-			container.querySelector< HTMLFormElement >( '.devtask-cc__form' );
-		if ( ! form ) {
-			return;
-		}
-
-		const button = container.querySelector< HTMLButtonElement >(
-			'.devtask-cc__button'
-		);
-		const feedback = container.querySelector( '.devtask-cc__feedback' );
-
-		form.addEventListener( 'submit', ( event ) => {
-			event.preventDefault();
-			if ( inFlight ) {
-				return;
-			}
-
-			inFlight = true;
-			if ( button ) {
-				button.disabled = true;
-				button.textContent = __( 'Converting…', 'currency-converter' );
-			}
-			if ( feedback ) {
-				feedback.replaceChildren();
-				const loadingEl = document.createElement( 'p' );
-				loadingEl.textContent = __(
-					'Fetching exchange rate…',
-					'currency-converter'
-				);
-				feedback.appendChild( loadingEl );
-			}
-
-			const data = new FormData( form );
-			navigateToConversion( {
-				amount: String( data.get( 'amount' ) ?? '' ),
-				from: String( data.get( 'from' ) ?? '' ),
-				to: String( data.get( 'to' ) ?? '' ),
-			} );
-		} );
-	};
-
-	if ( initialSsr ) {
-		bindPhpForm();
-	} else {
-		root = createRoot( container );
-		container.replaceChildren();
-		root.render(
-			<CurrencyConverterForm config={ config } idPrefix={ idPrefix } />
-		);
-	}
+	const root = createRoot( container );
+	container.replaceChildren();
+	root.render(
+		<CurrencyConverterForm config={ config } idPrefix={ idPrefix } />
+	);
 
 	return () => {
-		if ( root ) {
-			root.unmount();
-			root = null;
-		}
+		/**root.unmount() React API ka method hai.
+		Iska kaam React component ko container se remove karna aur uska cleanup karna hai. */
+		root.unmount();
 	};
 }

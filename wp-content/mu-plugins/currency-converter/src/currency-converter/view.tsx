@@ -9,6 +9,11 @@ function init(): void {
 	);
 
 	mounts.forEach( ( element, index ) => {
+		// data-ssr="1" ka matlab PHP template pehle se rendered hai, isliye TypeScript mount nahi karega.
+		if ( element.dataset.ssr === '1' ) {
+			return;
+		}
+
 		//HTML ke data-* attributes ko access karne ka tarika hai dataset.
 		const config = parseConfig( element.dataset.config );
 
@@ -21,12 +26,7 @@ function init(): void {
 			config,
 			/**Agar config.idPrefix available hai, toh wahi use karo.
 			Agar available nahi hai, toh fallback ID use karo. */
-			config.idPrefix || `devtask-cc-${ index }`,
-			{
-				//Iska matlab HTML element check karo ki usmein data-ssr="1" hai ya nahi.
-				//data-ssr="1" view.tsx ko signal deta hai ki PHP HTML pehle se present hai, isliye React isse overwrite na kare (sirf dubara Convert submit karne ka handler lagaye).
-				initialSsr: element.dataset.ssr === '1',
-			}
+			config.idPrefix || `devtask-cc-${ index }`
 		);
 	} );
 }
