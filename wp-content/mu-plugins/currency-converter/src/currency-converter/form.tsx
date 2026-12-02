@@ -1,18 +1,16 @@
 import { createRoot, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import type { SubmitEvent } from 'react';
-import type { ConverterConfig, ConvertResponse } from './types';
+import type { ConverterConfig } from './types';
 
 interface Props {
 	config: ConverterConfig;
 	idPrefix: string;
-	navigateOnSubmit?: boolean;
-	onConverted: ( html: string ) => void;
+	previewOnly?: boolean;
 }
 
 export interface MountOptions {
 	initialSsr?: boolean;
-	navigateOnSubmit?: boolean;
 }
 
 interface FormValues {
@@ -20,8 +18,6 @@ interface FormValues {
 	from: string;
 	to: string;
 }
-
-const REQUEST_TIMEOUT = 10000;
 
 /**
  * Navigates to the current page with conversion query parameters so WordPress
@@ -38,137 +34,33 @@ function navigateToConversion( values: FormValues ): void {
 }
 
 /**
- * Sends conversion values to the WordPress REST endpoint and returns the rendered PHP HTML.
- *
- * @param restUrl  REST endpoint URL.
- * @param values   Submitted amount and currencies.
- * @param idPrefix Unique DOM ID prefix for the block instance.
- */
-async function fetchConvertedHtml(
-	restUrl: string,
-	values: FormValues,
-	idPrefix: string
-): Promise< string > {
-	const controller = new AbortController();
-	let timeoutId: ReturnType< typeof setTimeout > | undefined;
-
-	try {
-		timeoutId = setTimeout( () => {
-			controller.abort();
-		}, REQUEST_TIMEOUT );
-
-		const response = await fetch( restUrl, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify( { ...values, idPrefix } ),
-			signal: controller.signal,
-		} );
-
-		let data: ConvertResponse | null;
-		try {
-			data = ( await response.json() ) as ConvertResponse | null;
-		} catch {
-			data = null;
-		}
-
-		if ( data && typeof data.html === 'string' ) {
-			return data.html;
-		}
-
-		throw new Error(
-			( data && data.message ) ||
-				__(
-					'Conversion failed. Please try again.',
-					'currency-converter'
-				)
-		);
-	} catch ( requestError ) {
-		if (
-			requestError instanceof Error &&
-			requestError.name === 'AbortError'
-		) {
-			throw new Error(
-				__(
-					'The request timed out. Please try again.',
-					'currency-converter'
-				)
-			);
-		}
-		if ( requestError instanceof Error ) {
-			throw requestError;
-		}
-		throw new Error(
-			__(
-				'A network error occurred. Please try again.',
-				'currency-converter'
-			)
-		);
-	} finally {
-		if ( timeoutId !== undefined ) {
-			clearTimeout( timeoutId );
-		}
-	}
-}
-
-/**
  * Initial form rendered in TypeScript before the first conversion.
  *
- * @param props                  Component props.
- * @param props.config           Converter configuration passed from PHP.
- * @param props.idPrefix         Unique DOM ID prefix for multiple block instances.
- * @param props.navigateOnSubmit Whether submit reloads via URL query params for PHP SSR.
- * @param props.onConverted      Callback invoked with server-rendered PHP HTML on submit.
+ * @param props             Component props.
+ * @param props.config      Converter configuration passed from PHP.
+ * @param props.idPrefix    Unique DOM ID prefix for multiple block instances.
+ * @param props.previewOnly Disables conversion actions when rendered as an editor UI preview.
  */
 export function CurrencyConverterForm( {
 	config,
 	idPrefix,
-	navigateOnSubmit = false,
-	onConverted,
+	previewOnly = false,
 }: Props ) {
 	const [ amount, setAmount ] = useState( '' );
 	const [ from, setFrom ] = useState( config.defaultFrom );
 	const [ to, setTo ] = useState( config.defaultTo );
 	const [ isLoading, setIsLoading ] = useState( false );
-	const [ error, setError ] = useState( '' );
 	const isSubmitting = useRef( false );
 
-	const handleSubmit = async ( event: SubmitEvent< HTMLFormElement > ) => {
+	const handleSubmit = ( event: SubmitEvent< HTMLFormElement > ) => {
 		event.preventDefault();
-		if ( isSubmitting.current ) {
+		if ( previewOnly || isSubmitting.current ) {
 			return;
 		}
 
 		isSubmitting.current = true;
 		setIsLoading( true );
-		setError( '' );
-
-		if ( navigateOnSubmit ) {
-			navigateToConversion( { amount, from, to } );
-			return;
-		}
-
-		try {
-			const html = await fetchConvertedHtml(
-				config.restUrl,
-				{ amount, from, to },
-				idPrefix
-			);
-			onConverted( html );
-		} catch ( requestError ) {
-			setError(
-				requestError instanceof Error
-					? requestError.message
-					: __(
-							'A network error occurred. Please try again.',
-							'currency-converter'
-						)
-			);
-		} finally {
-			isSubmitting.current = false;
-			setIsLoading( false );
-		}
+		navigateToConversion( { amount, from, to } );
 	};
 
 	const options = config.currencies.map( ( currency ) => (
@@ -236,7 +128,7 @@ export function CurrencyConverterForm( {
 				</div>
 
 				<button
-					type="submit"
+					type={ previewOnly ? 'button' : 'submit' }
 					className="devtask-cc__button"
 					disabled={ isLoading }
 				>
@@ -255,20 +147,19 @@ export function CurrencyConverterForm( {
 						) }
 					</p>
 				) }
-				{ error && <p role="alert">{ error }</p> }
 			</div>
 		</div>
 	);
 }
 
 /**
- * Mounts the TypeScript form into a container, and replaces it with the
- * PHP-rendered template HTML when the user converts.
+ * Mounts the TypeScript form into a container, or binds submit navigation onto
+ * the PHP-rendered SSR template when already present.
  *
  * @param container Target DOM element.
  * @param config    Converter configuration.
  * @param idPrefix  Unique DOM ID prefix for the block instance.
- * @param options   Optional SSR hydration and navigation flags.
+ * @param options   Optional SSR hydration flag.
  */
 export function mountCurrencyConverter(
 	container: HTMLElement,
@@ -276,8 +167,7 @@ export function mountCurrencyConverter(
 	idPrefix: string,
 	options: MountOptions = {}
 ): () => void {
-	const { initialSsr = false, navigateOnSubmit = false } = options;
-	let destroyed = false;
+	const { initialSsr = false } = options;
 	let inFlight = false;
 	let root: ReturnType< typeof createRoot > | null = null;
 
@@ -293,7 +183,7 @@ export function mountCurrencyConverter(
 		);
 		const feedback = container.querySelector( '.devtask-cc__feedback' );
 
-		form.addEventListener( 'submit', async ( event ) => {
+		form.addEventListener( 'submit', ( event ) => {
 			event.preventDefault();
 			if ( inFlight ) {
 				return;
@@ -315,58 +205,12 @@ export function mountCurrencyConverter(
 			}
 
 			const data = new FormData( form );
-			const values: FormValues = {
+			navigateToConversion( {
 				amount: String( data.get( 'amount' ) ?? '' ),
 				from: String( data.get( 'from' ) ?? '' ),
 				to: String( data.get( 'to' ) ?? '' ),
-			};
-
-			if ( navigateOnSubmit ) {
-				navigateToConversion( values );
-				return;
-			}
-
-			try {
-				const nextHtml = await fetchConvertedHtml(
-					config.restUrl,
-					values,
-					idPrefix
-				);
-				showPhpTemplate( nextHtml );
-			} catch ( requestError ) {
-				if ( feedback ) {
-					feedback.replaceChildren();
-					const errorEl = document.createElement( 'p' );
-					errorEl.setAttribute( 'role', 'alert' );
-					errorEl.textContent =
-						requestError instanceof Error
-							? requestError.message
-							: __(
-									'A network error occurred. Please try again.',
-									'currency-converter'
-								);
-					feedback.appendChild( errorEl );
-				}
-				if ( button ) {
-					button.disabled = false;
-					button.textContent = __( 'Convert', 'currency-converter' );
-				}
-			} finally {
-				inFlight = false;
-			}
+			} );
 		} );
-	};
-
-	const showPhpTemplate = ( html: string ) => {
-		if ( destroyed ) {
-			return;
-		}
-		if ( root ) {
-			root.unmount();
-			root = null;
-		}
-		container.innerHTML = html;
-		bindPhpForm();
 	};
 
 	if ( initialSsr ) {
@@ -375,17 +219,11 @@ export function mountCurrencyConverter(
 		root = createRoot( container );
 		container.replaceChildren();
 		root.render(
-			<CurrencyConverterForm
-				config={ config }
-				idPrefix={ idPrefix }
-				navigateOnSubmit={ navigateOnSubmit }
-				onConverted={ showPhpTemplate }
-			/>
+			<CurrencyConverterForm config={ config } idPrefix={ idPrefix } />
 		);
 	}
 
 	return () => {
-		destroyed = true;
 		if ( root ) {
 			root.unmount();
 			root = null;

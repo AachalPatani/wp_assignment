@@ -19,7 +19,7 @@ foreach ( $devtask_cc_currencies as $devtask_cc_code => $devtask_cc_currency ) {
 }
 
 /**WordPress provides a function called wp_unique_id().
-It generates a unique ID with the given prefix. */
+It generates a unique ID with the given prefix.(jaise `'devtask-cc-1'`, `'devtask-cc-2'`), taaki agar ek hi page par 2 converter blocks hon toh unke HTML `<input>` / `<label>` IDs aapas mein takrayein nahi. */
 $devtask_cc_id_prefix = wp_unique_id( 'devtask-cc-' );
 
 //this array is for typescript frontend required information
@@ -34,7 +34,7 @@ $devtask_cc_config = array(
 );
 
 /**($devtask_cc_has_query): Check karta hai ki URL mein conversion params (?devtask_amount=...) hain ya nahi.
-Normal page load par yeh false rehta hai, isliye pehle TypeScript form hi aata hai aur existing test-currency-converter.php tests pass rehte hain. */
+Normal page load par yeh false rehta hai, isliye pehle TypeScript form hi aata hai */
 $devtask_cc_has_query = isset( $_GET['devtask_amount'] ) || isset( $_GET['devtask_from'] ) || isset( $_GET['devtask_to'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $devtask_cc_ssr_html  = '';
 
@@ -54,6 +54,7 @@ if ( $devtask_cc_has_query ) {
 	$devtask_cc_converter = new Devtask_Currency_Converter( $devtask_cc_currencies, new Devtask_Rates_Client() );
 	$devtask_cc_result    = $devtask_cc_converter->convert( $devtask_cc_values['amount'], $devtask_cc_values['from'], $devtask_cc_values['to'] );
 
+	//Lines 57–66 — Result ya Error set karna
 	$devtask_cc_card_args = array(
 		'id_prefix' => $devtask_cc_id_prefix,
 		'values'    => $devtask_cc_values,
@@ -64,6 +65,8 @@ if ( $devtask_cc_has_query ) {
 	} else {
 		$devtask_cc_card_args['result'] = $devtask_cc_result;
 	}
+
+	// Yeh function [render-template.php] me hai  — jisme form ke saath error ya converted result ka HTML banta hai — aur `ob_get_clean()` se poora HTML string `$devtask_cc_ssr_html` mein return kar deta hai.
 
 	$devtask_cc_ssr_html = devtask_cc_get_card_html( $devtask_cc_card_args );
 }
