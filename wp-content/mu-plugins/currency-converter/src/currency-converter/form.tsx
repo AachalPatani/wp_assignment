@@ -157,7 +157,8 @@ export function mountCurrencyConverter(
 	/**(): () => void ka meaning Ye TypeScript return type hai.
 Iska matlab:
 - Function ek doosra function return karega.
-- Returned function koi value return nahi karega. */
+- Returned function koi value return nahi karega.
+createRoot for creating virtual dom in this mounting is done*/
 ): () => void {
 	const root = createRoot( container );
 	container.replaceChildren();

@@ -34,6 +34,8 @@ const CURRENCIES = [
  */
 export default function Edit( { clientId }: { clientId: string } ) {
 	const blockProps = useBlockProps();
+	//const blockProps = useBlockProps(); WordPress Gutenberg (@wordpress/block-editor) ka hook hai.
+	//Yeh ek object return karta hai jisme editor ke liye zaruri attributes hote hain — jaise className (wp-block-devtask-currency-converter),
 	const idPrefix = `devtask-cc-editor-${ clientId }`;
 	const [ from, setFrom ] = useState( 'USD' );
 	const [ amount, setAmount ] = useState( '' );
