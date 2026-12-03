@@ -72,7 +72,7 @@
 | `block.json` | Build time & block registration | Defines block name (`devtask/currency-converter`), `apiVersion: 3`, category (`widgets`), icon (`money-alt`), and asset pointers (`index.js`, `view.js`, `render.php`, `style-index.css`, `index.css`). |
 | `index.tsx` | Gutenberg editor load | Calls `registerBlockType( metadata, { edit: Edit } )` so the block appears in the inserter. |
 | `edit.tsx` | Gutenberg editor canvas | Renders its own static UI-only preview directly inside the editor without running conversions or reloading the editor. |
-| `render.php` | Frontend page render (PHP) | Generates a unique prefix via `wp_unique_id( 'devtask-cc-' )` and writes `data-config` onto the block wrapper. When this instance's query parameters (`{$id_prefix}_amount`, `{$id_prefix}_from`, `{$id_prefix}_to`) are present in the URL, runs `Devtask_Currency_Converter::convert()` on the server, marks the wrapper with `data-ssr="1"`, and outputs `templates/calculator.php` via `devtask_cc_get_card_html()`. |
+| `render.php` | Frontend page render (PHP) | Generates a unique prefix via `wp_unique_prefixed_id( 'devtask-cc-' )` and writes `data-config` onto the block wrapper. When this instance's query parameters (`{$id_prefix}_amount`, `{$id_prefix}_from`, `{$id_prefix}_to`) are present in the URL, runs `Devtask_Currency_Converter::convert()` on the server, marks the wrapper with `data-ssr="1"`, and outputs `templates/calculator.php` via `devtask_cc_get_card_html()`. |
 | `view.tsx` | Frontend `DOMContentLoaded` | Finds all `.wp-block-devtask-currency-converter[data-config]` elements on the page; skips elements already marked `data-ssr="1"` (so PHP-rendered HTML stays untouched), validates config with `parseConfig()`, and calls `mountCurrencyConverter()`. |
 | `config.ts` | Frontend mount | `parseConfig()` safely parses and validates the `data-config` JSON string so malformed attributes cannot crash the UI. |
 | `types.ts` | TypeScript compile time | Defines `CurrencyOption` and `ConverterConfig`. |
@@ -97,7 +97,7 @@
 1. Initial Page Load (Server - PHP mount container)
    render.php (no matching instance query params)
      ├── Reads supported currencies from includes/currencies.php
-     ├── Generates unique idPrefix via wp_unique_id('devtask-cc-')
+     ├── Generates unique idPrefix via wp_unique_prefixed_id('devtask-cc-')
      └── Outputs <div class="wp-block-devtask-currency-converter" data-config="..."> + <noscript>
 
 2. Browser Mounts TypeScript Form

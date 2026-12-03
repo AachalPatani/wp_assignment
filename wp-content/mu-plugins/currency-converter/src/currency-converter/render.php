@@ -19,11 +19,11 @@ foreach ( $devtask_cc_currencies as $devtask_cc_code => $devtask_cc_currency ) {
 }
 
 /*
- * WordPress ka built-in function hai - wp_unique_id().
- * It generates a unique ID with the given prefix (jaise 'devtask-cc-1', 'devtask-cc-2'), taaki agar ek hi page par 2 converter blocks hon toh unke HTML <input> / <label> IDs aapas mein takrayein nahi.
- * wp_unique_id() ka counter current PHP request ke andar increment hota hai. Ye permanent block ID nahi hai jo WordPress database mein save ho.
+ * WordPress ka built-in function hai - wp_unique_prefixed_id().
+ * It generates a unique ID with its own independent counter per prefix (jaise 'devtask-cc-1', 'devtask-cc-2'), taaki header/theme ke doosre blocks se counter shift na ho aur agar ek hi page par 2 converter blocks hon toh unke HTML <input> / <label> IDs aapas mein takrayein nahi.
+ * wp_unique_prefixed_id() ka counter current PHP request ke andar increment hota hai. Ye permanent block ID nahi hai jo WordPress database mein save ho.
  */
-$devtask_cc_id_prefix = wp_unique_id( 'devtask-cc-' );
+$devtask_cc_id_prefix = wp_unique_prefixed_id( 'devtask-cc-' );
 
 // This array is for typescript frontend required information.
 $devtask_cc_config = array(
