@@ -143,7 +143,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 			</form>
 
 			<div className="devtask-cc__feedback">
-				{ isLoading && <p>Fetching exchange rate…</p> }
+				
 			</div>
 		</div>
 	);

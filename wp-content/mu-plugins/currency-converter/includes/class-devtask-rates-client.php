@@ -63,12 +63,14 @@ class Devtask_Rates_Client {
 		 * Agar request fail hui, toh condition true hogi.
 		 */
 		if ( is_wp_error( $response ) ) {
+			// get_error_message() WP_Error object se actual error message nikalta hai.
 			$error_message = strtolower( $response->get_error_message() );
 			if (
 				false !== strpos( $error_message, 'timed out' ) ||
 				false !== strpos( $error_message, 'timeout' ) ||
 				false !== strpos( $error_message, 'curl error 28' )
 			) {
+				// WP_Error WordPress ki class hai. Iska object create karke hum error information return karte hain.
 				return new WP_Error(
 					'rates_timeout',
 					'The exchange rate request timed out. Please try again in a moment.',
@@ -91,7 +93,7 @@ class Devtask_Rates_Client {
 			);
 		}
 
-		// json_decode - JSON string ko PHP data mein convert karta hai.
+		// json_decode - JSON string ko PHP associative array mein convert karega.
 		$data   = json_decode( wp_remote_retrieve_body( $response ), true );
 		$result = $this->parse_response( $data, $from, $to );
 

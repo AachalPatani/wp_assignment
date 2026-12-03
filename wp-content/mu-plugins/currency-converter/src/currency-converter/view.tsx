@@ -10,6 +10,7 @@ function init(): void {
 
 	mounts.forEach( ( element, index ) => {
 		// data-ssr="1" ka matlab PHP template pehle se rendered hai, isliye TypeScript mount nahi karega.
+		//forEach() ke callback ke andar return sirf current iteration ka callback stop karta hai. Poora forEach() ya doosre blocks ko stop nahi karta.
 		if ( element.dataset.ssr === '1' ) {
 			return;
 		}

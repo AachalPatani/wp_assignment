@@ -21,6 +21,7 @@ foreach ( $devtask_cc_currencies as $devtask_cc_code => $devtask_cc_currency ) {
 /*
  * WordPress ka built-in function hai - wp_unique_id().
  * It generates a unique ID with the given prefix (jaise 'devtask-cc-1', 'devtask-cc-2'), taaki agar ek hi page par 2 converter blocks hon toh unke HTML <input> / <label> IDs aapas mein takrayein nahi.
+ * wp_unique_id() ka counter current PHP request ke andar increment hota hai. Ye permanent block ID nahi hai jo WordPress database mein save ho.
  */
 $devtask_cc_id_prefix = wp_unique_id( 'devtask-cc-' );
 
@@ -51,18 +52,20 @@ if ( $devtask_cc_has_query ) {
 	);
 
 	/*
-	 * navigateOnSubmit: true ke saath page reload hota hai (GET .../12-2/?devtask_amount=...), tab browser REST API (/wp-json/devtask/v1/convert) call nahi karta.
-	 * Us case mein render.php seedha PHP server par hi Devtask_Currency_Converter::convert() (aur Devtask_Rates_Client -> Frankfurter API) run karke final HTML bhej deta hai — isliye woh Network tab mein alag fetch call ki tarah nahi dikhta.
-	 * Server par conversion ($devtask_cc_converter->convert(...)):
+	 * Jab TypeScript form (form.tsx -> navigateToConversion) ya PHP form (calculator.php -> GET method)
+	 * submit hota hai, toh URL mein is block instance ke params (?devtask-cc-1_amount=...) ke saath page reload hota hai.
+	 * Us case mein render.php seedha PHP server par Devtask_Currency_Converter::convert()
+	 * (aur Devtask_Rates_Client -> Frankfurter API) run karke final HTML render karta hai.
 	 *
-	 * Wahi validation + exchange rate fetch + calculation run karta hai jo pehle REST endpoint (rest-route.php) karta tha.
-	 * Agar error aaye (is_wp_error) toh $devtask_cc_card_args['error'] set hota hai, warna $devtask_cc_card_args['result'].
+	 * Server par conversion ($devtask_cc_converter->convert(...)):
+	 * 1. Input amount aur currencies ko validate karta hai.
+	 * 2. Transient cache check karta hai ya Frankfurter API se live rate fetch karta hai.
+	 * 3. Conversion calculate karke formatted result array ya WP_Error return karta hai.
 	 */
 	$devtask_cc_converter = new Devtask_Currency_Converter( $devtask_cc_currencies, new Devtask_Rates_Client() );
 	$devtask_cc_result    = $devtask_cc_converter->convert( $devtask_cc_values['amount'], $devtask_cc_values['from'], $devtask_cc_values['to'] );
 
-	// Lines 57–66 — Result ya Error set karna.
-	// Yeh function render-template.php ke andar hi hai — yeh default values set karta hai.
+	// Result ya Error ko template args mein set karna.
 	$devtask_cc_card_args = array(
 		'id_prefix' => $devtask_cc_id_prefix,
 		'values'    => $devtask_cc_values,
@@ -86,6 +89,7 @@ if ( $devtask_cc_has_query ) {
 /*
  * HTML + data-config:
  * PHP configuration ko HTML element ke through TypeScript tak bhejta hai.
+ * wp_json_encode() - function converts array, object, string, or number—into a JSON-encoded string suitable for use in WordPress applications.
  */
 ?>
 

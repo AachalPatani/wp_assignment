@@ -138,6 +138,7 @@ class Devtask_Currency_Converter {
 	 */
 	private function format_money( $value, $code ) {
 		$currency = $this->currencies[ $code ];
+		// PHP built-in function = number_format(number, decimals, decimal_separator, thousands_separator).
 		$number   = number_format( $value, $currency['decimals'], '.', ',' );
 		$symbol   = $currency['symbol'];
 
@@ -145,7 +146,9 @@ class Devtask_Currency_Converter {
 			return $code . ' ' . $number;
 		}
 
-		// ctype_alpha() checks whether all characters in a string are alphabetic letters.
+		// ctype_alpha() PHP ka built-in function. checks whether all characters in a string are alphabetic letters. ex ctype_alpha('USD')-true and ctype_alpha('$')-false.
+		// Agar symbol alphabetic hai toh ek space rakho.
+		// Agar symbol alphabetic nahi hai toh space mat rakho.
 		$gap = ctype_alpha( $symbol ) ? ' ' : '';
 
 		return $symbol . $gap . $number . ' ' . $code;
@@ -159,6 +162,9 @@ class Devtask_Currency_Converter {
 	 */
 	private function format_rate( $rate ) {
 		// rtrim() removes characters from the right side of a string.
+		// PHP built-in function = number_format(number, decimals, decimal_separator, thousands_separator).
+		// Inner rtrim(..., '0') → right side ke zeros remove karta hai.
+		// Outer rtrim(..., '.') → right side ka decimal point remove karta hai, agar present ho.
 		return rtrim( rtrim( number_format( $rate, 6, '.', '' ), '0' ), '.' );
 	}
 
