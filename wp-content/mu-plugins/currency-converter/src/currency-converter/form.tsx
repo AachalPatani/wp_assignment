@@ -61,7 +61,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	/**Ye JavaScript ka arrow function hai. */
 	const handleSubmit = ( event: SubmitEvent< HTMLFormElement > ) => {
 		event.preventDefault();
-		//Agar isSubmitting.current ki value true hai, toh stop and return 
+		//Agar isSubmitting.current ki value true hai, toh stop and return
 		if ( isSubmitting.current ) {
 			return;
 		}
@@ -90,9 +90,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 				noValidate
 			>
 				<div className="devtask-cc__field">
-					<label htmlFor={ `${ idPrefix }-from` }>
-						Send from
-					</label>
+					<label htmlFor={ `${ idPrefix }-from` }>Send from</label>
 					<select
 						id={ `${ idPrefix }-from` }
 						value={ from }
@@ -104,9 +102,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 				</div>
 
 				<div className="devtask-cc__field">
-					<label htmlFor={ `${ idPrefix }-amount` }>
-						Amount
-					</label>
+					<label htmlFor={ `${ idPrefix }-amount` }>Amount</label>
 					<input
 						id={ `${ idPrefix }-amount` }
 						type="text"
@@ -120,9 +116,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 				</div>
 
 				<div className="devtask-cc__field">
-					<label htmlFor={ `${ idPrefix }-to` }>
-						Send to
-					</label>
+					<label htmlFor={ `${ idPrefix }-to` }>Send to</label>
 					<select
 						id={ `${ idPrefix }-to` }
 						value={ to }
@@ -142,9 +136,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 				</button>
 			</form>
 
-			<div className="devtask-cc__feedback">
-				
-			</div>
+			<div className="devtask-cc__feedback"></div>
 		</div>
 	);
 }

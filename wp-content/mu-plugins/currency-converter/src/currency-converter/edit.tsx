@@ -68,9 +68,7 @@ export default function Edit( { clientId }: { clientId: string } ) {
 					</div>
 
 					<div className="devtask-cc__field">
-						<label htmlFor={ `${ idPrefix }-amount` }>
-							Amount
-						</label>
+						<label htmlFor={ `${ idPrefix }-amount` }>Amount</label>
 						<input
 							id={ `${ idPrefix }-amount` }
 							type="text"
@@ -84,9 +82,7 @@ export default function Edit( { clientId }: { clientId: string } ) {
 					</div>
 
 					<div className="devtask-cc__field">
-						<label htmlFor={ `${ idPrefix }-to` }>
-							Send to
-						</label>
+						<label htmlFor={ `${ idPrefix }-to` }>Send to</label>
 						<select
 							id={ `${ idPrefix }-to` }
 							value={ to }
