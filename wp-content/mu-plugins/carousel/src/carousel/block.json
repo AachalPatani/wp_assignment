@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "devtask/carousel",
+	"version": "0.1.0",
+	"title": "Carousel",
+	"category": "widgets",
+	"icon": "slides",
+	"description": "Display an accessible, responsive carousel of slides with images, headings, short text, and optional links.",
+	"example": {},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"attributes": {
+		"slides": {
+			"type": "array",
+			"default": []
+		},
+		"autoplay": {
+			"type": "boolean",
+			"default": false
+		},
+		"autoplaySpeed": {
+			"type": "integer",
+			"default": 5000
+		},
+		"showArrows": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDots": {
+			"type": "boolean",
+			"default": true
+		},
+		"slidesDesktop": {
+			"type": "integer",
+			"default": 1
+		},
+		"slidesTablet": {
+			"type": "integer",
+			"default": 1
+		},
+		"slidesMobile": {
+			"type": "integer",
+			"default": 1
+		}
+	},
+	"textdomain": "carousel",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

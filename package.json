@@ -7,12 +7,18 @@
 	"main": "wp-content/mu-plugins/faq/build/index.js",
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build",
+		"build:carousel": "wp-scripts build --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/carousel/src --output-path=wp-content/mu-plugins/carousel/build",
 		"format": "wp-scripts format wp-content/mu-plugins/faq/src",
+		"format:carousel": "wp-scripts format wp-content/mu-plugins/carousel/src",
 		"lint:css": "wp-scripts lint-style \"wp-content/mu-plugins/faq/src/**/*.scss\"",
+		"lint:css:carousel": "wp-scripts lint-style \"wp-content/mu-plugins/carousel/src/**/*.scss\"",
 		"lint:js": "wp-scripts lint-js wp-content/mu-plugins/faq/src",
+		"lint:js:carousel": "wp-scripts lint-js wp-content/mu-plugins/carousel/src",
 		"test:unit": "wp-scripts test-unit-jest utils.test",
+		"test:unit:carousel": "wp-scripts test-unit-jest wp-content/mu-plugins/carousel/src/carousel/test",
 		"packages-update": "wp-scripts packages-update",
-		"start": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build"
+		"start": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build",
+		"start:carousel": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/carousel/src --output-path=wp-content/mu-plugins/carousel/build"
 	},
 	"dependencies": {
 		"@wordpress/block-editor": "latest",
