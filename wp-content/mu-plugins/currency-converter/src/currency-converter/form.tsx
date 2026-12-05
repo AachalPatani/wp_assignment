@@ -32,20 +32,18 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	// API request chal rahi hai ya nahi, ye store karta hai.
 	const [ isLoading, setIsLoading ] = useState( false );
 
-	// PHP template se bana poora card ka HTML aur version yahan store hota hai.
-	const [ ssrView, setSsrView ] = useState< {
-		html: string;
-		version: number;
-	} | null >( null );
+	// PHP template se bana poora card ka HTML yahan store hota hai.
+	const [ ssrView, setSsrView ] = useState< string | null >( null );
 
 	// Sirf browser ke errors yahan store hote hain (network band, timeout, server ne JSON hi nahi diya).
 	const [ error, setError ] = useState( '' );
 
 	// Duplicate request rokne ka guard.
 	const isSubmitting = useRef( false );
+	//Ye us <div> ka direct DOM reference pakadne ke liye hai jisme PHP se aaya HTML (dangerouslySetInnerHTML) daala gaya hai
 	const hostRef = useRef< HTMLDivElement | null >( null );
 
-    //useEffect() loading ke according PHP-generated HTML ke button ka text aur disabled status update karta hai.
+    //useEffect() Jab pehli conversion ke baad UI PHP-rendered HTML (ssrView !== null) par switch ho jaata hai, tab React JSX wala button hat jaata hai aur calculator.php wala <button class="devtask-cc__button">Convert</button> aa jaata hai.
 	useEffect( () => {
 		if ( ssrView === null || ! hostRef.current ) {
 			return;
@@ -60,6 +58,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 				: __( 'Convert', 'currency-converter' );
 		}
 	}, [ ssrView, isLoading ] );
+	//[ ssrView, isLoading ] dependency array ka matlab hai ki ye effect tab-tab chalega jab ya toh naya PHP HTML aaye (ssrView badle) ya loading state (isLoading) badle.
 
 	/**
 	 * Sends the values to the REST endpoint and stores the HTML it returns.
@@ -118,11 +117,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 			// Server ne HTML diya (success ho ya validation/API error, dono me deta hai):
 			// to usse state me rakho. Card ab us HTML se replace ho jayega.
 			if ( data && typeof data.html === 'string' ) {
-				const nextHtml = data.html;
-				setSsrView( ( prev ) => ( {
-					html: nextHtml,
-					version: ( prev?.version ?? 0 ) + 1,
-				} ) );
+				setSsrView( data.html );
 				return;
 			}
 
@@ -212,7 +207,6 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 		return (
 			<>
 				<div
-					key={ ssrView.version }
 					ref={ hostRef }
 					// onSubmit yahan div par hai: form ka submit event upar tak "bubble" hota hai,
 					// to PHP ke HTML wale form ka submit bhi yahan pakda jata hai.
@@ -220,7 +214,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 					// dangerouslySetInnerHTML React ko bolta hai: is div me ye HTML seedha daal do.
 					// Ye HTML hamare apne PHP template se aata hai, jo har value escape karta hai,
 					// isliye safe hai.
-					dangerouslySetInnerHTML={ { __html: ssrView.html } }
+					dangerouslySetInnerHTML={ { __html: ssrView } }
 				/>
 				<div className="devtask-cc__feedback">{ status }</div>
 			</>

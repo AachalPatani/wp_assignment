@@ -8,7 +8,7 @@
 
 1. **Block Registration**
    - Registers custom block `devtask/currency-converter` (`devtask/currency-converter` in the **Widgets** category of the Gutenberg inserter).
-   - Displays a functional interactive preview inside the Gutenberg editor.
+   - Displays a preview of the converter form inside the Gutenberg editor (conversion runs on the frontend only).
    - Uses server-side rendering (`render.php` + PHP template) for the frontend block output.
 2. **Currency Converter Form & Results**
    - **Send From**: Country/currency dropdown (e.g., `United States - USD`).
@@ -72,12 +72,12 @@
 | :--- | :--- | :--- |
 | `block.json` | Build time & block registration | Defines block name (`devtask/currency-converter`), `apiVersion: 3`, category (`widgets`), icon (`money-alt`), and asset pointers (`index.js`, `view.js`, `render.php`, `style-index.css`, `index.css`). |
 | `index.tsx` | Gutenberg editor load | Calls `registerBlockType( metadata, { edit: Edit } )` so the block appears in the inserter. |
-| `edit.tsx` | Gutenberg editor canvas | Renders `<CurrencyConverterForm />` as a functional preview inside the block editor using the block's `clientId` as its unique ID prefix. |
+| `edit.tsx` | Gutenberg editor canvas | Renders a standalone preview of the converter form inside the block editor (independent of `form.tsx`, with no REST conversion calls), using the block's `clientId` as its unique ID prefix. |
 | `render.php` | Frontend page render (PHP) | Generates a unique prefix via `wp_unique_id( 'devtask-cc-' )` and writes `restUrl`, `currencies`, `defaultFrom`, `defaultTo`, and `idPrefix` into the block wrapper's `data-config` attribute for TypeScript to mount into. |
 | `view.tsx` | Frontend `DOMContentLoaded` | Finds all `.wp-block-devtask-currency-converter[data-config]` elements on the page, validates config with `parseConfig()`, clears placeholder HTML (`replaceChildren()`), and mounts `<CurrencyConverterForm />` per block instance. |
 | `config.ts` | Frontend mount | `parseConfig()` safely parses and validates the `data-config` JSON string so malformed attributes cannot crash the UI. |
 | `types.ts` | TypeScript compile time | Defines `CurrencyOption`, `ConverterConfig`, `ConversionResult`, and `ConvertResponse`. |
-| `form.tsx` | Frontend & Gutenberg editor | Core TypeScript UI component (`Currency Converter — Rendered by TypeScript`). Handles form state, duplicate-submit guard (`isSubmitting`), 10-second `AbortController` timeout, loading/error states, and replaces the card with the PHP SSR template HTML (`ssrView`) once the server responds. |
+| `form.tsx` | Frontend (`view.tsx`) | Core TypeScript UI component (`Currency Converter — Rendered by TypeScript`). Handles form state, duplicate-submit guard (`isSubmitting`), 10-second `AbortController` timeout, loading/error states, and replaces the card with the PHP SSR template HTML (`ssrView`) once the server responds. |
 | `style.scss` | Frontend & Gutenberg editor | Card, form, button, feedback, result, and responsive mobile styles. |
 | `editor.scss` | Gutenberg editor only | Editor-specific input/select sizing rules. |
 
@@ -124,7 +124,7 @@
 
 5. TypeScript Replaces Form with PHP Template
    form.tsx
-     ├── Stores { html, version } in ssrView state
+     ├── Stores the returned HTML string in ssrView state
      ├── Replaces card with server-rendered PHP template HTML
      ├── User now sees heading: "Currency Converter — Rendered by PHP"
      │   along with converted amount, source/destination currencies, rate & date
@@ -191,7 +191,7 @@ Verifies (35 assertions):
 1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
 2. Open WordPress Admin (`http://localhost/aachal/Task%201/wp-admin`). Because the plugin is loaded from `wp-content/mu-plugins/`, it is automatically active.
 3. Go to **Pages → Add New**, click **`+`**, search for **Currency Converter** (under **Widgets**), and insert the block.
-4. **Editor Test:** Enter `100`, select `United States - USD` → `India - INR`, and click **Convert** inside the editor to verify the functional preview.
+4. **Editor Test:** Verify the converter form preview renders cleanly inside the editor (clicking **Convert** in the editor does not run a conversion).
 5. **Frontend Test:** Publish/view the page:
    - On load, verify the heading **`Currency Converter — Rendered by TypeScript`**.
    - Click **Convert** and verify:

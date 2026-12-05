@@ -67,6 +67,7 @@ function devtask_cc_handle_convert( WP_REST_Request $request ) {
 	$result = $converter->convert( $values['amount'], $values['from'], $values['to'] );
 
 	if ( is_wp_error( $result ) ) {
+		//get_error_data() se HTTP status code nikalta hai (jaise validation error ke liye 400, API fail hone par 502/504, aur agar status set nahi hai toh default 500).
 		$error_data = $result->get_error_data();
 		$status     = is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 500;
 
@@ -95,5 +96,6 @@ function devtask_cc_handle_convert( WP_REST_Request $request ) {
 		)
 	);
 
+	//rest_ensure_response( $result ) is array ko 200 OK JSON response me convert karke browser ko wapas bhej deta hai.
 	return rest_ensure_response( $result );
 }
