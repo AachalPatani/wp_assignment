@@ -38,7 +38,7 @@ $devtask_cc_skip_keys = array(
 		Currency Converter — Rendered by PHP
 	</h3>
 
-	<form class="devtask-cc__form" method="get" novalidate>
+	<form id="<?php echo esc_attr( $id_prefix ); ?>-form" class="devtask-cc__form" method="get" novalidate>
 
 		<!-- GET method sends form data through URL query parameters. -->
 
@@ -132,7 +132,7 @@ $devtask_cc_skip_keys = array(
 			This uses the browser's native HTML form submission.
 		-->
 
-		<button type="submit" class="devtask-cc__button">
+		<button id="<?php echo esc_attr( $id_prefix ); ?>-submit" type="submit" class="devtask-cc__button">
 			Convert
 		</button>
 

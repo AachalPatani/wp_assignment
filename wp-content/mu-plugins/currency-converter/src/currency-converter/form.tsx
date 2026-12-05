@@ -85,6 +85,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 				Currency Converter — Rendered by TypeScript
 			</h3>
 			<form
+				id={ `${ idPrefix }-form` }
 				className="devtask-cc__form"
 				onSubmit={ handleSubmit }
 				noValidate
@@ -128,6 +129,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 				</div>
 
 				<button
+					id={ `${ idPrefix }-submit` }
 					type="submit"
 					className="devtask-cc__button"
 					disabled={ isLoading }
