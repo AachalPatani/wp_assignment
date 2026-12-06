@@ -16,11 +16,13 @@ function devtask_cc_register_route() {
 		'sanitize_callback' => 'sanitize_text_field',
 	);
 
+	//register_rest_route() WordPress ka built-in function hai jo custom REST API URL (endpoint) register karta hai, aur isse rest_api_init hook par call kiya jaata hai
+	//register_rest_route( $namespace, $route, $args );
 	register_rest_route(
 		'devtask/v1',
 		'/convert',
 		array(
-			'methods'             => WP_REST_Server::CREATABLE,
+			'methods'             => WP_REST_Server::CREATABLE,//WP_REST_Server::CREATABLE ka matlab POST request (isliye browser se fetch(config.restUrl, { method: 'POST', ... }) bhejte hain
 			'callback'            => 'devtask_cc_handle_convert',
 			'permission_callback' => '__return_true', // Public, read-only endpoint.
 			'args'                => array(
