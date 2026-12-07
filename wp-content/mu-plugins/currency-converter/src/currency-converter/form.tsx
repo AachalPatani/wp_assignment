@@ -44,6 +44,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	const hostRef = useRef< HTMLDivElement | null >( null );
 
     //useEffect() Jab pehli conversion ke baad UI PHP-rendered HTML (ssrView !== null) par switch ho jaata hai, tab React JSX wala button hat jaata hai aur calculator.php wala <button class="devtask-cc__button">Convert</button> aa jaata hai.
+	//useEffect React ka hook hai jo component ke DOM mein render hone ke baad chalta hai.
 	useEffect( () => {
 		if ( ssrView === null || ! hostRef.current ) {
 			return;
