@@ -3,6 +3,7 @@
  * Every function returns a new array/object and never mutates its inputs.
  */
 
+// createEmptySlide Ye ek JavaScript object hai.
 export const createEmptySlide = () => ( {
 	imageId: 0,
 	imageUrl: '',
@@ -14,6 +15,7 @@ export const createEmptySlide = () => ( {
 	buttonNewTab: false,
 } );
 
+// Yahan ( slides = [] ) function ka parameter hai. agr kuch nhi pass kiya to default empty
 export const addSlide = ( slides = [] ) => [ ...slides, createEmptySlide() ];
 
 /**
@@ -30,6 +32,10 @@ export const updateSlide = ( slides, index, fieldOrPatch, value ) => {
 		return slides;
 	}
 
+	/*
+	 * yaha check hora ki fieldorpatch single value hai kya means string to update it and store in patch varibale
+	 * agar vo ek obj hai to patch variable me vo object return karo
+	 */
 	const patch =
 		typeof fieldOrPatch === 'string'
 			? { [ fieldOrPatch ]: value }
@@ -39,6 +45,11 @@ export const updateSlide = ( slides, index, fieldOrPatch, value ) => {
 		return slides;
 	}
 
+	/*
+	 * Agar current slide ka index wahi hai jise update karna hai toh updated object return karo.
+	 * Otherwise existing slide return karo.
+	 * spread operator ne old properties copy ki aur patch ne heading ki value overwrite kar di.
+	 */
 	return slides.map( ( slide, i ) =>
 		i === index ? { ...slide, ...patch } : slide
 	);
@@ -48,6 +59,18 @@ export const removeSlide = ( slides, index ) => {
 	if ( ! Array.isArray( slides ) || index < 0 || index >= slides.length ) {
 		return slides;
 	}
+	/*
+	 * filter() JavaScript ka built-in array method hai.
+	 * Iska kaam hai condition ke basis par array ke elements ko select karna.
+	 * filter() callback ko do arguments mil rahe hain:
+	 * - First: current element.
+	 * - Second: current index.
+	 *
+	 * Lekin tumhe current slide object ki zarurat nahi hai.Tumhe sirf index chahiye.
+	 * Isliye first parameter ko _ naam diya hai. Ye ek common convention hai unused parameter ke liye.
+	 *
+	 * Matlab current index, delete karne wale index ke equal nahi hona chahiye.
+	 */
 	return slides.filter( ( _, i ) => i !== index );
 };
 
@@ -74,8 +97,14 @@ export const reorderSlides = ( slides, from, to ) => {
 		return slides;
 	}
 
+	// Yahan spread operator use karke existing array ki new copy banayi.
 	const next = [ ...slides ];
 	const [ moved ] = next.splice( from, 1 );
+	/*
+	 * splice() JavaScript array ka built-in method hai.
+	 * Iska use array ke andar elements remove, insert ya replace karne ke liye hota hai
+	 * array.splice( startIndex, deleteCount );
+	 */
 	next.splice( to, 0, moved );
 	return next;
 };
