@@ -51,6 +51,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	const [ confirmIndex, setConfirmIndex ] = useState( null );
 
 	const handleAddSlide = () => {
+		//Yahan hum slides attribute update kar rahe hain.
 		setAttributes( { slides: addSlide( slides ) } );
 	};
 
@@ -74,6 +75,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	};
 
 	const handleReorder = ( from, to ) => {
+		//Updated slides ka array nextSlides mein store ho gaya.
 		const nextSlides = reorderSlides( slides, from, to );
 		if ( nextSlides === slides ) {
 			return;
@@ -106,6 +108,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		if ( ! dragState ) {
 			return;
 		}
+		//closest() DOM method hai.
+		/**Ye current element se parent elements ki taraf search karta hai aur matching CSS selector wala closest element return karta hai.
+		Yahan main carousel editor container search ho raha hai. */
 		const container = event.currentTarget.closest(
 			'.devtask-carousel-editor'
 		);
@@ -265,6 +270,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					</div>
 				) }
 
+				//Matlab slides array ki har slide ke liye ek HTML/JSX structure create karo.
 				{ slides.map( ( slide, index ) => (
 					<div
 						key={ index }
@@ -296,6 +302,10 @@ export default function Edit( { attributes, setAttributes } ) {
 								onPointerDown={ ( event ) =>
 									handlePointerDown( event, index )
 								}
+								/**Ye drag handle hai.
+								- onPointerDown = drag start.
+								- onPointerMove = dragging ke dauran position track.
+								- onPointerUp = dragging complete. */
 								onPointerMove={ handlePointerMove }
 								onPointerUp={ handlePointerUp }
 								onPointerCancel={ () => setDragState( null ) }
@@ -382,6 +392,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									</div>
 								) }
 
+								//Agar user ke paas permission nahi hai toh warning show karo.
 								<MediaUploadCheck
 									fallback={
 										<Notice
@@ -405,6 +416,7 @@ export default function Edit( { attributes, setAttributes } ) {
 											}
 											allowedTypes={ [ 'image' ] }
 											value={ slide.imageId || undefined }
+											//open function WordPress Media Library open karta hai.
 											render={ ( { open } ) => (
 												<Button
 													variant="secondary"
