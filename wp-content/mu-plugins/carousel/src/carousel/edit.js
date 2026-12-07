@@ -1,9 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n';
 import {
-	useBlockProps,//Ye tumhare Gutenberg block ke main wrapper ke liye required properties provide karta hai.
+	useBlockProps, //Ye tumhare Gutenberg block ke main wrapper ke liye required properties provide karta hai.
 	InspectorControls,
 	MediaUpload,
-	MediaUploadCheck,//Ye check karta hai ki current user ke paas media upload/select karne ki required permission hai ya nahi.
+	MediaUploadCheck, //Ye check karta hai ki current user ke paas media upload/select karne ki required permission hai ya nahi.
 } from '@wordpress/block-editor';
 import {
 	Button,
@@ -91,7 +91,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	};
 
 	//Jab user mouse ya touch se kisi element ko interact karta hai toh browser pointer events generate karta hai. – Drag and Drop
-	
+
 	/**event = browser event ki information.
 	index = selected slide ka index. */
 	const handlePointerDown = ( event, index ) => {
@@ -150,7 +150,6 @@ export default function Edit( { attributes, setAttributes } ) {
 			<InspectorControls>
 				<PanelBody title={ __( 'Carousel Settings', 'carousel' ) }>
 					<ToggleControl
-						__nextHasNoMarginBottom
 						label={ __( 'Autoplay', 'carousel' ) }
 						help={ __(
 							'Automatically advances slides. Pauses on hover, focus, and reduced motion.',
@@ -162,8 +161,6 @@ export default function Edit( { attributes, setAttributes } ) {
 						}
 					/>
 					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
 						label={ __( 'Autoplay speed (ms)', 'carousel' ) }
 						value={ autoplaySpeed }
 						onChange={ ( value ) =>
@@ -175,7 +172,6 @@ export default function Edit( { attributes, setAttributes } ) {
 						disabled={ ! autoplay }
 					/>
 					<ToggleControl
-						__nextHasNoMarginBottom
 						label={ __( 'Show arrows', 'carousel' ) }
 						checked={ Boolean( showArrows ) }
 						onChange={ ( value ) =>
@@ -183,7 +179,6 @@ export default function Edit( { attributes, setAttributes } ) {
 						}
 					/>
 					<ToggleControl
-						__nextHasNoMarginBottom
 						label={ __( 'Show dots', 'carousel' ) }
 						checked={ Boolean( showDots ) }
 						onChange={ ( value ) =>
@@ -196,8 +191,6 @@ export default function Edit( { attributes, setAttributes } ) {
 					initialOpen={ true }
 				>
 					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
 						label={ __( 'Desktop (≥ 1024px)', 'carousel' ) }
 						value={ slidesDesktop }
 						onChange={ ( value ) =>
@@ -208,8 +201,6 @@ export default function Edit( { attributes, setAttributes } ) {
 						step={ 1 }
 					/>
 					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
 						label={ __( 'Tablet (768px – 1023px)', 'carousel' ) }
 						value={ slidesTablet }
 						onChange={ ( value ) =>
@@ -220,8 +211,6 @@ export default function Edit( { attributes, setAttributes } ) {
 						step={ 1 }
 					/>
 					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
 						label={ __( 'Mobile (< 768px)', 'carousel' ) }
 						value={ slidesMobile }
 						onChange={ ( value ) =>
@@ -270,7 +259,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					</div>
 				) }
 
-				//Matlab slides array ki har slide ke liye ek HTML/JSX structure create karo.
+				{ /* Matlab slides array ki har slide ke liye ek HTML/JSX structure create karo. */ }
 				{ slides.map( ( slide, index ) => (
 					<div
 						key={ index }
@@ -392,7 +381,7 @@ export default function Edit( { attributes, setAttributes } ) {
 									</div>
 								) }
 
-								//Agar user ke paas permission nahi hai toh warning show karo.
+								{ /* Agar user ke paas permission nahi hai toh warning show karo. */ }
 								<MediaUploadCheck
 									fallback={
 										<Notice
@@ -457,8 +446,6 @@ export default function Edit( { attributes, setAttributes } ) {
 
 								{ ( slide.imageId > 0 || slide.imageUrl ) && (
 									<TextControl
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
 										label={ __( 'Alt text', 'carousel' ) }
 										value={ slide.imageAlt || '' }
 										onChange={ ( value ) =>
@@ -478,8 +465,6 @@ export default function Edit( { attributes, setAttributes } ) {
 
 							<div className="devtask-carousel-editor__fields">
 								<TextControl
-									__nextHasNoMarginBottom
-									__next40pxDefaultSize
 									label={ __( 'Heading', 'carousel' ) }
 									value={ slide.heading || '' }
 									onChange={ ( value ) =>
@@ -495,7 +480,6 @@ export default function Edit( { attributes, setAttributes } ) {
 									) }
 								/>
 								<TextareaControl
-									__nextHasNoMarginBottom
 									label={ __( 'Short text', 'carousel' ) }
 									value={ slide.text || '' }
 									onChange={ ( value ) =>
@@ -513,8 +497,6 @@ export default function Edit( { attributes, setAttributes } ) {
 								/>
 								<div className="devtask-carousel-editor__button-fields">
 									<TextControl
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
 										label={ __(
 											'Button label (optional)',
 											'carousel'
@@ -533,8 +515,6 @@ export default function Edit( { attributes, setAttributes } ) {
 										) }
 									/>
 									<TextControl
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
 										type="url"
 										label={ __(
 											'Button URL (optional)',
@@ -553,7 +533,6 @@ export default function Edit( { attributes, setAttributes } ) {
 								</div>
 								{ Boolean( slide.buttonUrl ) && (
 									<ToggleControl
-										__nextHasNoMarginBottom
 										label={ __(
 											'Open link in new tab',
 											'carousel'
