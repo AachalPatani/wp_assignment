@@ -90,20 +90,19 @@ export default function Edit( { attributes, setAttributes } ) {
 		handleReorder( index, index + direction );
 	};
 
-	//Jab user mouse ya touch se kisi element ko interact karta hai toh browser pointer events generate karta hai. – Drag and Drop
-
+	//handlePointerDown - code mein ye function mouse/touch pointer ke press hone par execute hota hai.
 	/**event = browser event ki information.
 	index = selected slide ka index. */
 	const handlePointerDown = ( event, index ) => {
 		if ( event.button !== 0 ) {
 			return;
 		}
-		/**Iska purpose hai pointer interaction ko current element ke saath capture karna.
-		Matlab user mouse ko drag karte hue element ke bahar bhi le jaaye toh current element pointer events receive karta rahe. */
+		/**Normally pointer events doosre elements par ja sakte hain. Lekin setPointerCapture() browser ko kehta hai ki is pointer ke events isi element ko deliver karta rahe, jab tak capture release na ho.*/
 		event.currentTarget.setPointerCapture( event.pointerId );
 		setDragState( { from: index, over: index } );
 	};
 
+	//Jab tum mouse ya finger move karti ho, toh pointermove event fire hota hai.
 	const handlePointerMove = ( event ) => {
 		if ( ! dragState ) {
 			return;
