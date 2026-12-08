@@ -11,15 +11,8 @@ import {
 	getSwipeDirection, //Swipe ki direction identify karna
 } from './frontend-utils';
 
-//container ka matlab hai woh HTML element jiske andar hum focusable elements search karna chahte hain
-function getFocusableDescendants( container ) {
-	return container.querySelectorAll(
-		'a[href], button, input, select, textarea, [tabindex]'
-	);
-}
-
 //initCarousel() ka kaam hai ek carousel ko JavaScript ke control ke liye initialize karna.
-//Yahan root ka matlab hai ek complete carousel ka outer HTML element.
+//root ka matlab hai jis particular carousel ko initialize kar rahe hain, uska outer HTML element.
 //render.php mein ye outer wrapper tha:<div class="devtask-carousel"> ,Isi complete carousel wrapper ko yahan root kaha gaya hai.
 function initCarousel( root ) {
 	//HTML mein data- se start hone wale custom attributes ko JavaScript dataset ke through access kar sakti hai.
@@ -146,26 +139,10 @@ function initCarousel( root ) {
 			const isVisible = index >= currentIndex && index <= visibleEnd;
 			slide.setAttribute( 'aria-hidden', isVisible ? 'false' : 'true' );
 
-			getFocusableDescendants( slide ).forEach( ( el ) => {
+			slide.querySelectorAll( 'a[href], button' ).forEach( ( el ) => {
 				if ( isVisible ) {
-					if ( el.dataset.prevTabindex !== undefined ) {
-						if ( el.dataset.prevTabindex === '' ) {
-							el.removeAttribute( 'tabindex' );
-						} else {
-							el.setAttribute(
-								'tabindex',
-								el.dataset.prevTabindex
-							);
-						}
-						delete el.dataset.prevTabindex;
-					} else if ( el.getAttribute( 'tabindex' ) === '-1' ) {
-						el.removeAttribute( 'tabindex' );
-					}
+					el.removeAttribute( 'tabindex' );
 				} else {
-					if ( el.dataset.prevTabindex === undefined ) {
-						el.dataset.prevTabindex =
-							el.getAttribute( 'tabindex' ) || '';
-					}
 					el.setAttribute( 'tabindex', '-1' );
 				}
 			} );
@@ -236,24 +213,20 @@ function initCarousel( root ) {
 		 * - Arrows aur dots update.
 		 * - Screen reader message update, agar user action tha.
 		 */
-		updateSlideA11y();
-		updateControls();
-		announceSlide( userInitiated );
+		updateSlideA11y(); //Accessibility update karo.
+		updateControls(); //Arrows aur dots update karo.
+		announceSlide( userInitiated ); //Screen reader ko announce karo.
 
 		//Agar user ne khud slide change ki, toh autoplay timer reset hota hai.
 		if ( userInitiated ) {
-			resetAutoplay();
+			syncAutoplay();
 		}
 	}
 
 	//Autoplay ko control karna
-	//Ye screen reader ke status element ka behaviour update karta hai.
-	function updateLiveRegionMode() {
-		if ( ! statusEl ) {
-			return;
-		}
-		//shouldAutoplayRun() check karta hai ki autoplay chal sakta hai ya nahi.
-		const running = shouldAutoplayRun( {
+	//shouldAutoplayRun() check karta hai ki autoplay chal sakta hai ya nahi.
+	const canRunAutoplay = () =>
+		shouldAutoplayRun( {
 			enabled: autoplayEnabled,
 			maxIndex,
 			isHovered,
@@ -261,7 +234,16 @@ function initCarousel( root ) {
 			prefersReducedMotion,
 			isDocumentHidden,
 		} );
-		statusEl.setAttribute( 'aria-live', running ? 'off' : 'polite' );
+
+	//Ye screen reader ke status element ka behaviour update karta hai.
+	function updateLiveRegionMode() {
+		if ( ! statusEl ) {
+			return;
+		}
+		statusEl.setAttribute(
+			'aria-live',
+			canRunAutoplay() ? 'off' : 'polite'
+		);
 	}
 
 	function stopAutoplay() {
@@ -275,15 +257,7 @@ function initCarousel( root ) {
 	//Ye decide karta hai ki autoplay start hona chahiye ya nahi.
 	function syncAutoplay() {
 		stopAutoplay();
-		const canRun = shouldAutoplayRun( {
-			enabled: autoplayEnabled,
-			maxIndex,
-			isHovered,
-			isFocused,
-			prefersReducedMotion,
-			isDocumentHidden,
-		} );
-		if ( ! canRun ) {
+		if ( ! canRunAutoplay() ) {
 			return;
 		}
 		//setInterval() ek function ko fixed time interval ke baad baar-baar execute karta hai.
@@ -292,10 +266,6 @@ function initCarousel( root ) {
 			goTo( currentIndex + 1, { wrap: true, animate: true } );
 		}, autoplaySpeed );
 		updateLiveRegionMode();
-	}
-
-	function resetAutoplay() {
-		syncAutoplay();
 	}
 
 	//Responsive layout calculate karna, screen size ke according carousel ko adjust karta hai.
@@ -343,37 +313,19 @@ function initCarousel( root ) {
 	//Keyboard se carousel control karna
 	//Yahan carousel ke outer element par keyboard event listener add ho raha hai.
 	root.addEventListener( 'keydown', ( event ) => {
-		//Agar user kisi input, textarea ya editable content ke andar typing kar raha hai toh carousel keyboard navigation execute nahi hogi.
-		if (
-			event.target &&
-			( event.target.tagName === 'INPUT' ||
-				event.target.tagName === 'TEXTAREA' ||
-				event.target.isContentEditable )
-		) {
+		if ( event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' ) {
 			return;
 		}
-
-		if ( event.key === 'ArrowLeft' ) {
-			event.preventDefault();
-			goTo( currentIndex - 1, { wrap: true, userInitiated: true } );
-			if (
-				//Agar keyboard focus dots ke andar tha aur slide change hui, toh naye active dot par focus le jao.
-				dotsContainer &&
-				dotsContainer.contains( root.ownerDocument.activeElement ) &&
-				dots[ currentIndex ]
-			) {
-				dots[ currentIndex ].focus();
-			}
-		} else if ( event.key === 'ArrowRight' ) {
-			event.preventDefault();
-			goTo( currentIndex + 1, { wrap: true, userInitiated: true } );
-			if (
-				dotsContainer &&
-				dotsContainer.contains( root.ownerDocument.activeElement ) &&
-				dots[ currentIndex ]
-			) {
-				dots[ currentIndex ].focus();
-			}
+		event.preventDefault();
+		const step = event.key === 'ArrowLeft' ? -1 : 1;
+		goTo( currentIndex + step, { wrap: true, userInitiated: true } );
+		if (
+			//Agar keyboard focus dots ke andar tha aur slide change hui, toh naye active dot par focus le jao.
+			dotsContainer &&
+			dotsContainer.contains( root.ownerDocument.activeElement ) &&
+			dots[ currentIndex ]
+		) {
+			dots[ currentIndex ].focus();
 		}
 	} );
 
@@ -400,16 +352,11 @@ function initCarousel( root ) {
 	} );
 
 	// Pause autoplay when reduced motion is preferred.
-	if ( reducedMotionQuery ) {
-		const handleMotionChange = ( event ) => {
+	if ( reducedMotionQuery && reducedMotionQuery.addEventListener ) {
+		reducedMotionQuery.addEventListener( 'change', ( event ) => {
 			prefersReducedMotion = event.matches;
 			syncAutoplay();
-		};
-		if ( reducedMotionQuery.addEventListener ) {
-			reducedMotionQuery.addEventListener( 'change', handleMotionChange );
-		} else if ( reducedMotionQuery.addListener ) {
-			reducedMotionQuery.addListener( handleMotionChange );
-		}
+		} );
 	}
 
 	// Pause autoplay when Browser tab hidden.
@@ -507,6 +454,9 @@ function initCarousel( root ) {
 	viewport.addEventListener( 'pointerup', finishPointer );
 	viewport.addEventListener( 'pointercancel', finishPointer );
 
+	//Yahan do cheezein ho rahi hain:
+	//1. Browser viewport ka size change hone par layout dobara calculate karne ka arrangement hota hai.
+	//2. recalculateLayout() ko immediately call kiya jata hai. 
 	if ( 'ResizeObserver' in window ) {
 		const observer = new window.ResizeObserver( () => {
 			recalculateLayout();
