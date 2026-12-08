@@ -133,7 +133,7 @@ wp-content/mu-plugins/
 Pure, immutable functions used by `edit.js`:
 - `createEmptySlide()` — returns a blank slide template (`imageId: 0`, `imageUrl: ''`, `imageAlt: ''`, `heading: ''`, `text: ''`, `buttonText: ''`, `buttonUrl: ''`, `buttonNewTab: false`).
 - `addSlide( slides )` — appends a new empty slide.
-- `updateSlide( slides, index, field, value )` — updates a single property on the target slide immutably after validating `slides`, `index`, and non-empty string `field`.
+- `updateSlide( slides, index, fieldOrPatch, value )` — updates either one field or a partial object (used when Media Library selection updates `imageId`, `imageUrl`, and `imageAlt` atomically).
 - `removeSlide( slides, index )` — removes the slide at `index` if valid.
 - `reorderSlides( slides, from, to )` — moves a slide from `from` to `to`, returning the original array reference on invalid or no-op moves.
 - `isSlideEmpty( slide )` — returns `true` when all slide fields are empty/unset (used to skip delete confirmation on blank slides).
@@ -146,7 +146,7 @@ Pure, immutable functions used by `edit.js`:
 - **Slide Editor List**:
   - Header showing slide count, configured desktop/tablet/mobile counts, and `Add Slide` button.
   - Per-slide action bar: pointer drag handle (`⋮⋮` using `onPointerDown` / `onPointerMove` / `onPointerUp` with `setPointerCapture`), `Move up` / `Move down` keyboard-accessible buttons, and `Delete` (immediate if empty, or `Confirm delete` / `Cancel` if populated).
-  - Media pane: preview thumbnail, `MediaUploadCheck` + `MediaUpload` (`allowedTypes={['image']}`), `Remove image` button, and editable `Alt text` `TextControl`. Both selecting and removing an image update `imageId`, `imageUrl`, and `imageAlt` atomically via `handleUpdateSlideImage()`.
+  - Media pane: preview thumbnail, `MediaUploadCheck` + `MediaUpload` (`allowedTypes={['image']}`), `Remove image` button, and editable `Alt text` `TextControl`. Both selecting and removing an image update `imageId`, `imageUrl`, and `imageAlt` atomically via `handleUpdateSlide()`.
   - Content pane: `Heading` (`TextControl`), `Short text` (`TextareaControl`), `Button label (optional)`, `Button URL (optional)`, and `Open link in new tab` toggle (shown when `buttonUrl` is non-empty).
 
 #### `src/carousel/render.php`
