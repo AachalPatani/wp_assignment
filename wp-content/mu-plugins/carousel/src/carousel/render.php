@@ -11,10 +11,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Ye WordPress ke block attributes se slides property nikal raha hai.
 $raw_slides = ( isset( $attributes['slides'] ) && is_array( $attributes['slides'] ) )
 	? $attributes['slides']
 	: array();
 
+/*
+ * $slides empty array
+ * $raw_slides = Editor se aaya original data.
+ * $slides = Validation aur processing ke baad frontend ke liye ready data
+ */
 $slides = array();
 
 foreach ( $raw_slides as $raw_slide ) {
@@ -22,16 +28,23 @@ foreach ( $raw_slides as $raw_slide ) {
 		continue;
 	}
 
+	// absint() - WordPress ka helper function hai. value ko non-negative integer mein convert karna.
 	$image_id = isset( $raw_slide['imageId'] ) ? absint( $raw_slide['imageId'] ) : 0;
 
+	// wp_check_invalid_utf8() - invalid sequences ko handle karta hai.
 	$raw_image_url = ( isset( $raw_slide['imageUrl'] ) && is_string( $raw_slide['imageUrl'] ) )
 		? trim( wp_check_invalid_utf8( $raw_slide['imageUrl'] ) )
 		: '';
 	$image_url     = '' !== $raw_image_url ? esc_url( $raw_image_url ) : '';
+	/*
+	 * $raw_image_url = input se aaya original URL.
+	 * $image_url = validation/escaping ke baad URL
+	 */
 
 	if ( isset( $raw_slide['imageAlt'] ) && is_string( $raw_slide['imageAlt'] ) ) {
 		$image_alt = trim( wp_check_invalid_utf8( $raw_slide['imageAlt'] ) );
 	} elseif ( $image_id > 0 ) {
+		// Agar image ID hai, toh WordPress Media Library se Alt Text nikalne ki koshish karega.
 		$attachment_alt = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
 		$image_alt      = is_string( $attachment_alt ) ? trim( wp_check_invalid_utf8( $attachment_alt ) ) : '';
 	} else {
@@ -56,21 +69,36 @@ foreach ( $raw_slides as $raw_slide ) {
 	$button_url     = '' !== $raw_button_url ? esc_url( $raw_button_url ) : '';
 	$button_new_tab = ! empty( $raw_slide['buttonNewTab'] );
 
+	/*
+	 * $image_html = '' - Hum ek variable bana rahe hain jisme image ka final HTML store hoga.
+	 * Initially empty string.
+	 */
 	$image_html = '';
+	// Pehle WordPress Attachment ID se image generate karna.
+	/*
+	 * WordPress check karta hai ki given attachment ID actually image hai ya nahi.
+	 * Kyunki WordPress Media Library mein sirf images nahi, PDFs aur other files bhi ho sakti hain.
+	 * Dono conditions true hongi tabhi aage ka code chalega
+	 */
 	if ( $image_id > 0 && wp_attachment_is_image( $image_id ) ) {
+		/*
+		 * wp_get_attachment_image WordPress ka built-in function hai.
+		 * Iska kaam: Attachment ID ke basis par proper HTML image element generate karna.
+		 */
 		$image_html = wp_get_attachment_image(
 			$image_id,
-			'large',
-			false,
+			'large', // Kaunsa image size.
+			false, // Icon ke liye nahi.
 			array(
 				'class'    => 'devtask-carousel__image',
-				'loading'  => 'lazy',
-				'decoding' => 'async',
+				'loading'  => 'lazy', // Image lazy loading enable karta hai. Browser image load karne ko defer kar sakta hai jab tak woh screen ke paas na aaye.
+				'decoding' => 'async', // Browser ko image decoding asynchronous karne ki hint deta hai.
 				'alt'      => $image_alt,
 			)
 		);
 	}
 
+	// Agar attachment se image HTML nahi bana toh fallback use hoga.
 	if ( '' === $image_html && '' !== $image_url ) {
 		$image_html = sprintf(
 			'<img class="devtask-carousel__image" src="%s" alt="%s" loading="lazy" decoding="async" />',
@@ -81,6 +109,7 @@ foreach ( $raw_slides as $raw_slide ) {
 
 	$has_button = ( '' !== $button_url && '' !== $button_text );
 
+	// Completely empty slide skip karna.
 	if ( '' === $image_html && '' === $heading && '' === $text && ! $has_button ) {
 		continue;
 	}
@@ -122,6 +151,10 @@ $slides_mobile = max( 1, min( 3, $slides_mobile ) );
 $carousel_id = wp_unique_id( 'devtask-carousel-' );
 $track_id    = $carousel_id . '-track';
 
+/*
+ * get_block_wrapper_attributes() Ye WordPress ka function hai.
+ * Iska kaam block ke outer wrapper ke HTML attributes generate karna hai.
+ */
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class'                => 'devtask-carousel',
@@ -146,6 +179,12 @@ $wrapper_attributes = get_block_wrapper_attributes(
 <div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<p class="devtask-carousel__status screen-reader-text" aria-live="<?php echo $autoplay ? 'off' : 'polite'; ?>" aria-atomic="true"></p>
 
+	<?php
+	/*
+	 * Ye main visual area ka wrapper hai.
+	 * Iske andar: Previous arrow, Slides viewport, Next arrow
+	 */
+	?>
 	<div class="devtask-carousel__stage">
 		<?php if ( $show_arrows && $total_slides > 1 ) : ?>
 			<button
@@ -165,7 +204,10 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			tabindex="0"
 			aria-label="<?php esc_attr_e( 'Carousel slides', 'carousel' ); ?>"
 		>
+			<?php // JavaScript aur CSS is track ko use karke slides move/scroll kar sakte hain. ?>
 			<div id="<?php echo esc_attr( $track_id ); ?>" class="devtask-carousel__track">
+
+				<?php // Har slide ko frontend par display karna. ?>
 				<?php foreach ( $slides as $index => $slide ) : ?>
 					<?php
 					$slide_label = sprintf(
@@ -183,12 +225,14 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						aria-label="<?php echo esc_attr( $slide_label ); ?>"
 					>
 						<div class="devtask-carousel__card">
+							<?php // image_html vo upper image ka HTML generate kiya tha na humne wrapper cutom html ke liye vo hai yeh. ?>
 							<?php if ( '' !== $slide['image_html'] ) : ?>
 								<div class="devtask-carousel__media">
 									<?php echo $slide['image_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</div>
 							<?php endif; ?>
 
+							<?php // Agar heading, text ya button mein se kuch available hai, toh content wrapper create hoga. ?>
 							<?php if ( $has_body ) : ?>
 								<div class="devtask-carousel__content">
 									<?php if ( '' !== $slide['heading'] ) : ?>
@@ -235,6 +279,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		<?php endif; ?>
 	</div>
 
+	<?php // Pagination Dots. ?>
 	<?php if ( $show_dots && $total_slides > 1 ) : ?>
 		<div
 			class="devtask-carousel__dots"
@@ -254,9 +299,12 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					class="devtask-carousel__dot<?php echo 0 === $i ? ' is-active' : ''; ?>"
 					role="tab"
 					aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"
+					<?php // First dot ke liye true, baaki ke liye false. ?>
 					aria-controls="<?php echo esc_attr( $track_id ); ?>"
+					<?php // Batata hai ki ye dot kis slide track ko control karta hai. ?>
 					aria-label="<?php echo esc_attr( $dot_label ); ?>"
 					data-slide-index="<?php echo esc_attr( (string) $i ); ?>"
+					<?php // Har dot par uska index store karta hai. ?>
 					tabindex="<?php echo 0 === $i ? '0' : '-1'; ?>"
 				></button>
 			<?php endfor; ?>
