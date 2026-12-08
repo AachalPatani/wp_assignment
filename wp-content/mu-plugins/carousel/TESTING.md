@@ -26,7 +26,7 @@ Run from the repository root:
 1. Verify `carousel/build/carousel/view.js` is loaded only on pages containing `devtask/carousel` and not on pages without it (DevTools > Network).
 2. Confirm no jQuery dependency is loaded for the block and zero console errors appear.
 3. Verify Previous/Next arrows, Dot navigation, and horizontal touch swipe work.
-4. Confirm keyboard navigation (`Tab`, `ArrowLeft`, `ArrowRight`, `Home`, `End`) and visible focus outlines; confirm off-screen slide links have `tabindex="-1"`.
+4. Confirm keyboard navigation (`Tab`, `ArrowLeft`, `ArrowRight`) and visible focus outlines; confirm off-screen slide links have `tabindex="-1"`.
 5. Enable Autoplay and confirm it advances slides automatically, pauses on mouse hover, pauses on keyboard focus inside the carousel, and stays paused when `prefers-reduced-motion: reduce` is enabled.
 6. Place two carousels on the same page with different settings and confirm each operates independently.
 7. Verify responsive slide counts at 1280px (desktop), 820px (tablet), and 375px (mobile) with no horizontal overflow, and confirm `<img>` tags include `loading="lazy"`.

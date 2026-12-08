@@ -23,9 +23,9 @@ A custom, accessible, responsive Gutenberg carousel (slider) block implemented a
 | Add, remove, and reorder slides in editor | Card-based slide editor in `edit.js` backed by immutable helpers in `utils.js` (Move Up/Down buttons, pointer drag handle `⋮⋮`, and Delete with confirmation on populated slides) |
 | Media Library image + alt text | `MediaUpload` + `MediaUploadCheck` pre-fills `imageId`, `imageUrl`, and `imageAlt` from Media Library metadata, with an editable Alt Text `TextControl` |
 | Block settings | Inspector Sidebar controls for `autoplay`, `autoplaySpeed`, `showArrows`, `showDots`, and `slidesDesktop` / `slidesTablet` / `slidesMobile` |
-| Arrows, dots, and touch swipe | Vanilla JS handlers for Prev/Next buttons, Tablist dots, and horizontal touch/pointer swipe (`PointerEvent` with `touchstart`/`touchend` fallback) |
+| Arrows, dots, and touch swipe | Vanilla JS handlers for Prev/Next buttons, Tablist dots, and horizontal swipe via `PointerEvent` (`pointerdown`/`pointermove`/`pointerup`/`pointercancel`) |
 | Vanilla JS & CSS (no jQuery), conditional loading | `view.js` uses only standard DOM APIs (`view.asset.php` has `dependencies => []`) and is registered via `block.json` `"viewScript"`, so WordPress enqueues it only on pages containing `devtask/carousel` |
-| Keyboard accessibility & ARIA | `role="region"`, `aria-roledescription="carousel"`, slide `role="group"`, `role="tablist"`/`role="tab"` dots, `ArrowLeft`/`ArrowRight`/`Home`/`End` keys, `tabindex="-1"` on off-screen slide links, and `aria-live` status updates |
+| Keyboard accessibility & ARIA | `role="region"`, `aria-roledescription="carousel"`, slide `role="group"`, `role="tablist"`/`role="tab"` dots, `ArrowLeft`/`ArrowRight`/`Tab` navigation, `tabindex="-1"` on off-screen slide links, and `aria-live` status updates |
 | Autoplay pause rules | Autoplay automatically pauses on hover (`mouseenter`), focus within the block (`focusin`), hidden browser tab (`visibilitychange`), and `prefers-reduced-motion: reduce` |
 | Multiple carousels, responsive, lazy loading | Unique per-instance IDs via `wp_unique_id()`, isolated controller state per `.wp-block-devtask-carousel` element, responsive CSS flex widths, and `loading="lazy"` on all `<img>` tags |
 | Escaped output & `save()` returns `null` | `save: () => null` in `index.js`; `render.php` sanitizes/escapes all strings, attributes, and URLs via `esc_html()`, `esc_attr()`, `esc_url()`, and `get_block_wrapper_attributes()` |
@@ -133,7 +133,7 @@ wp-content/mu-plugins/
 Pure, immutable functions used by `edit.js`:
 - `createEmptySlide()` — returns a blank slide template (`imageId: 0`, `imageUrl: ''`, `imageAlt: ''`, `heading: ''`, `text: ''`, `buttonText: ''`, `buttonUrl: ''`, `buttonNewTab: false`).
 - `addSlide( slides )` — appends a new empty slide.
-- `updateSlide( slides, index, fieldOrPatch, value )` — updates either one field or a partial object (used when Media Library selection updates `imageId`, `imageUrl`, and `imageAlt` atomically).
+- `updateSlide( slides, index, field, value )` — updates a single property on the target slide immutably after validating `slides`, `index`, and non-empty string `field`.
 - `removeSlide( slides, index )` — removes the slide at `index` if valid.
 - `reorderSlides( slides, from, to )` — moves a slide from `from` to `to`, returning the original array reference on invalid or no-op moves.
 - `isSlideEmpty( slide )` — returns `true` when all slide fields are empty/unset (used to skip delete confirmation on blank slides).
@@ -146,14 +146,14 @@ Pure, immutable functions used by `edit.js`:
 - **Slide Editor List**:
   - Header showing slide count, configured desktop/tablet/mobile counts, and `Add Slide` button.
   - Per-slide action bar: pointer drag handle (`⋮⋮` using `onPointerDown` / `onPointerMove` / `onPointerUp` with `setPointerCapture`), `Move up` / `Move down` keyboard-accessible buttons, and `Delete` (immediate if empty, or `Confirm delete` / `Cancel` if populated).
-  - Media pane: preview thumbnail, `MediaUploadCheck` + `MediaUpload` (`allowedTypes={['image']}`), `Remove image` button, and editable `Alt text` `TextControl`.
+  - Media pane: preview thumbnail, `MediaUploadCheck` + `MediaUpload` (`allowedTypes={['image']}`), `Remove image` button, and editable `Alt text` `TextControl`. Both selecting and removing an image update `imageId`, `imageUrl`, and `imageAlt` atomically via `handleUpdateSlideImage()`.
   - Content pane: `Heading` (`TextControl`), `Short text` (`TextareaControl`), `Button label (optional)`, `Button URL (optional)`, and `Open link in new tab` toggle (shown when `buttonUrl` is non-empty).
 
 #### `src/carousel/render.php`
 - Loops over `$attributes['slides']`, validates types, trims invalid UTF-8 (`wp_check_invalid_utf8()`), and discards slides that have no image, heading, text, or valid button.
 - Returns early with no output if `$total_slides === 0`.
 - Renders Media Library images via `wp_get_attachment_image( $image_id, 'large', false, [ 'class' => 'devtask-carousel__image', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => $image_alt ] )` (falling back to attachment `_wp_attachment_image_alt` only if `imageAlt` key was omitted, and falling back to an escaped `<img>` with `loading="lazy"` when `imageId` is absent or unavailable).
-- Strips unsafe URL protocols via `esc_url()` (e.g., `javascript:` becomes `''`) and only renders the CTA `<a>` when both `buttonUrl` and `buttonText` are non-empty; adds `target="_blank" rel="noopener noreferrer"` when `buttonNewTab` is true.
+- Strips unsafe URL protocols via `esc_url()` (e.g., `javascript:` becomes `''`) and only renders the CTA `<a>` when both `buttonUrl` and `buttonText` are non-empty; adds `target="_blank"` when `buttonNewTab` is true.
 - Renders arrows when `$show_arrows && $total_slides > 1` and dot `role="tab"` buttons when `$show_dots && $total_slides > 1`.
 
 #### `src/carousel/frontend-utils.js`
@@ -168,13 +168,13 @@ Pure functions bundled into `view.js` and tested independently in Jest:
 
 #### `src/carousel/view.js`
 - Runs `initAllCarousels()` on `.wp-block-devtask-carousel` elements, attaching isolated state per carousel.
-- Computes pixel-accurate track offsets from `slides[currentIndex].offsetLeft - slides[0].offsetLeft` (handling RTL automatically via `getComputedStyle(root).direction`), and recalculates on `ResizeObserver` / `window.resize`.
+- Computes pixel-accurate LTR track offsets from `slides[currentIndex].offsetLeft - slides[0].offsetLeft`, and recalculates on `ResizeObserver`.
 - Hides/disables arrows and dots dynamically if `maxIndex === 0` (e.g., 3 slides with `slidesDesktop = 3` on desktop, while showing them on mobile where `slidesVisible = 1`), and hides dots beyond `maxIndex`.
-- Updates `aria-hidden` on slides and `tabindex="-1"` on off-screen focusable descendants (restoring original `tabindex` when visible again).
-- Handles `click` on arrows/dots, `keydown` (`ArrowLeft`, `ArrowRight`, `Home`, `End`), `mouseenter`/`mouseleave`, `focusin`/`focusout`, `matchMedia('(prefers-reduced-motion: reduce)')` live changes, `visibilitychange`, and `PointerEvent` (or `TouchEvent` fallback) swipe with live drag feedback and accidental click suppression after a swipe.
+- Updates `aria-hidden` on slides and toggles `tabindex="-1"` / `removeAttribute('tabindex')` on `a[href], button` inside off-screen/visible slides.
+- Handles `click` on arrows/dots, `keydown` (`ArrowLeft`, `ArrowRight`), `mouseenter`/`mouseleave`, `focusin`/`focusout`, `matchMedia('(prefers-reduced-motion: reduce)')` live changes, `visibilitychange`, and `PointerEvent` (`pointerdown`/`pointermove`/`pointerup`/`pointercancel`) swipe with live drag feedback.
 
 #### `src/carousel/style.scss` & `editor.scss`
-- `style.scss` defines responsive CSS variables (`--devtask-slides-visible` switching at `768px` and `1024px`), flex slide sizing `calc((100% - (var(--devtask-slides-visible) - 1) * var(--devtask-carousel-gap)) / var(--devtask-slides-visible))`, `touch-action: pan-y` on `.devtask-carousel__viewport` (allows vertical page scroll while capturing horizontal swipes), `:focus-visible` outlines, `@media (forced-colors: active)`, and `@media (prefers-reduced-motion: reduce)`.
+- `style.scss` defines responsive CSS variables (`--devtask-slides-visible` switching at `768px` and `1024px`), flex slide sizing `calc((100% - (var(--devtask-slides-visible) - 1) * var(--devtask-carousel-gap)) / var(--devtask-slides-visible))`, `touch-action: pan-y` on `.devtask-carousel__viewport` (allows vertical page scroll while capturing horizontal swipes), shared `@mixin devtask-focus-ring` `:focus-visible` outlines, `@media (forced-colors: active)`, and `@media (prefers-reduced-motion: reduce)`.
 - `editor.scss` styles the Gutenberg slide cards, drag states (`.is-drag-source`, `.is-over`), media placeholder/thumbnail, and responsive two-column slide form.
 
 #### Root `package.json`
@@ -210,7 +210,7 @@ Contains `:carousel` scripts pointing `--webpack-src-dir` to `wp-content/mu-plug
   - Direct file access blocked in all PHP files (`if ( ! defined( 'ABSPATH' ) ) exit;`).
   - Plain text fields (`heading`, `text`, `buttonText`) stripped of invalid UTF-8 and escaped with `esc_html()`.
   - Attributes (`id`, `alt`, `aria-*`, `data-*`) escaped via `esc_attr()` / `get_block_wrapper_attributes()`.
-  - URLs (`imageUrl`, `buttonUrl`) sanitized/escaped with `esc_url()`, blocking `javascript:` / unsafe protocols; new-tab links include `rel="noopener noreferrer"`.
+  - URLs (`imageUrl`, `buttonUrl`) sanitized/escaped with `esc_url()`, blocking `javascript:` / unsafe protocols.
 
 ---
 
