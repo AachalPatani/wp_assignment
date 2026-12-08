@@ -104,16 +104,10 @@ function initCarousel( root ) {
 	let isDocumentHidden = Boolean( document.hidden );
 	let suppressNextClick = false; //Ye variable swipe ke baad hone wale unwanted click ko control karne ke liye hai.
 
-	//Ye function check karta hai ki carousel ki direction RTL hai ya nahi.
-	const isRtl = () => window.getComputedStyle( root ).direction === 'rtl';
-
 	//Is function ka kaam hai calculate karna ki kisi particular slide tak pahunchne ke liye track ko kitna move karna padega.
 	function getSlideOffset( index ) {
 		if ( ! slides[ index ] || ! slides[ 0 ] ) {
 			return 0;
-		}
-		if ( isRtl() ) {
-			return slides[ 0 ].offsetLeft - slides[ index ].offsetLeft;
 		}
 		/*
 		 * offsetLeft batata hai ki element apne positioned layout ke left side se kitni door hai.
@@ -135,10 +129,9 @@ function initCarousel( root ) {
 		} else {
 			track.style.transition = '';
 		}
-		const sign = isRtl() ? 1 : -1;
 
 		//css transformation translate3d(x, y, z) element ko horizontal, vertical aur depth direction mein move kar sakta hai.
-		track.style.transform = `translate3d(${ sign * offsetPx }px, 0, 0)`;
+		track.style.transform = `translate3d(${ -offsetPx }px, 0, 0)`;
 
 		if ( ! animate || prefersReducedMotion ) {
 			// Force reflow so subsequent animated transitions re-enable cleanly.
@@ -361,11 +354,9 @@ function initCarousel( root ) {
 			return;
 		}
 
-		const rtl = isRtl();
 		if ( event.key === 'ArrowLeft' ) {
 			event.preventDefault();
-			const step = rtl ? 1 : -1;
-			goTo( currentIndex + step, { wrap: true, userInitiated: true } );
+			goTo( currentIndex - 1, { wrap: true, userInitiated: true } );
 			if (
 				//Agar keyboard focus dots ke andar tha aur slide change hui, toh naye active dot par focus le jao.
 				dotsContainer &&
@@ -376,8 +367,7 @@ function initCarousel( root ) {
 			}
 		} else if ( event.key === 'ArrowRight' ) {
 			event.preventDefault();
-			const step = rtl ? -1 : 1;
-			goTo( currentIndex + step, { wrap: true, userInitiated: true } );
+			goTo( currentIndex + 1, { wrap: true, userInitiated: true } );
 			if (
 				dotsContainer &&
 				dotsContainer.contains( root.ownerDocument.activeElement ) &&
@@ -462,11 +452,8 @@ function initCarousel( root ) {
 
 		if ( isHorizontalSwipe ) {
 			const baseOffset = getSlideOffset( currentIndex );
-			const sign = isRtl() ? 1 : -1;
 			track.style.transition = 'none';
-			track.style.transform = `translate3d(${
-				sign * baseOffset + dx
-			}px, 0, 0)`;
+			track.style.transform = `translate3d(${ -baseOffset + dx }px, 0, 0)`;
 		}
 	};
 
@@ -489,8 +476,7 @@ function initCarousel( root ) {
 
 		const direction = getSwipeDirection( dx, dy, 40 );
 		if ( direction !== 0 ) {
-			const effectiveDirection = isRtl() ? -direction : direction;
-			goTo( currentIndex + effectiveDirection, {
+			goTo( currentIndex + direction, {
 				wrap: true,
 				animate: true,
 				userInitiated: true,
