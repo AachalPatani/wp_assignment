@@ -479,79 +479,33 @@ function initCarousel( root ) {
 	};
 
 	/*
-	 * Yahan check hota hai ki browser Pointer Events support karta hai ya nahi.
-	 * Pointer Events ek common system hai jo mouse, touch aur pen inputs ko handle kar sakta hai.
-	 * Agar support hai toh ye section run hoga.
+	 * Pointer Events ek common system hai jo mouse, touch aur pen inputs ko handle karta hai.
 	 */
-	if ( 'PointerEvent' in window ) {
-		viewport.addEventListener( 'pointerdown', ( event ) => {
-			if ( event.button !== 0 && event.pointerType === 'mouse' ) {
-				return;
-			}
-			activePointerId = event.pointerId;
-			startSwipe( event.clientX, event.clientY );
-		} );
+	viewport.addEventListener( 'pointerdown', ( event ) => {
+		if ( event.button !== 0 && event.pointerType === 'mouse' ) {
+			return;
+		}
+		activePointerId = event.pointerId;
+		startSwipe( event.clientX, event.clientY );
+	} );
 
-		viewport.addEventListener( 'pointermove', ( event ) => {
-			if ( event.pointerId !== activePointerId ) {
-				return;
-			}
-			moveSwipe( event.clientX, event.clientY );
-		} );
+	viewport.addEventListener( 'pointermove', ( event ) => {
+		if ( event.pointerId !== activePointerId ) {
+			return;
+		}
+		moveSwipe( event.clientX, event.clientY );
+	} );
 
-		const finishPointer = ( event ) => {
-			if ( event.pointerId !== activePointerId ) {
-				return;
-			}
-			activePointerId = null;
-			endSwipe( event.clientX, event.clientY );
-		};
+	const finishPointer = ( event ) => {
+		if ( event.pointerId !== activePointerId ) {
+			return;
+		}
+		activePointerId = null;
+		endSwipe( event.clientX, event.clientY );
+	};
 
-		viewport.addEventListener( 'pointerup', finishPointer );
-		viewport.addEventListener( 'pointercancel', finishPointer );
-	} else {
-		viewport.addEventListener(
-			'touchstart',
-			( event ) => {
-				if ( event.touches.length === 1 ) {
-					startSwipe(
-						event.touches[ 0 ].clientX,
-						event.touches[ 0 ].clientY
-					);
-				}
-			},
-			{ passive: true }
-		);
-
-		viewport.addEventListener(
-			'touchmove',
-			( event ) => {
-				if ( event.touches.length === 1 ) {
-					moveSwipe(
-						event.touches[ 0 ].clientX,
-						event.touches[ 0 ].clientY
-					);
-				}
-			},
-			{ passive: true }
-		);
-
-		viewport.addEventListener( 'touchend', ( event ) => {
-			if ( event.changedTouches.length === 1 ) {
-				endSwipe(
-					event.changedTouches[ 0 ].clientX,
-					event.changedTouches[ 0 ].clientY
-				);
-			}
-		} );
-
-		viewport.addEventListener( 'touchcancel', () => {
-			isDragging = false;
-			isHorizontalSwipe = false;
-			applyTransform( getSlideOffset( currentIndex ), true );
-			syncAutoplay();
-		} );
-	}
+	viewport.addEventListener( 'pointerup', finishPointer );
+	viewport.addEventListener( 'pointercancel', finishPointer );
 
 	if ( 'ResizeObserver' in window ) {
 		const observer = new window.ResizeObserver( () => {
