@@ -102,7 +102,6 @@ function initCarousel( root ) {
 	 * - Tum wapas us tab par aaye → visible ho jayega.
 	 */
 	let isDocumentHidden = Boolean( document.hidden );
-	let suppressNextClick = false; //Ye variable swipe ke baad hone wale unwanted click ko control karne ke liye hai.
 
 	//Is function ka kaam hai calculate karna ki kisi particular slide tak pahunchne ke liye track ko kitna move karna padega.
 	function getSlideOffset( index ) {
@@ -463,16 +462,8 @@ function initCarousel( root ) {
 		}
 		const dx = x - dragStartX;
 		const dy = y - dragStartY;
-		const wasHorizontal = isHorizontalSwipe;
 		isDragging = false;
 		isHorizontalSwipe = false;
-
-		if ( wasHorizontal ) {
-			suppressNextClick = true;
-			window.setTimeout( () => {
-				suppressNextClick = false;
-			}, 50 );
-		}
 
 		const direction = getSwipeDirection( dx, dy, 40 );
 		if ( direction !== 0 ) {
@@ -486,18 +477,6 @@ function initCarousel( root ) {
 			syncAutoplay();
 		}
 	};
-
-	viewport.addEventListener(
-		'click',
-		( event ) => {
-			if ( suppressNextClick ) {
-				event.preventDefault();
-				event.stopPropagation();
-				suppressNextClick = false;
-			}
-		},
-		true
-	);
 
 	/*
 	 * Yahan check hota hai ki browser Pointer Events support karta hai ya nahi.
