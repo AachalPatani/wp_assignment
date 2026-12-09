@@ -111,7 +111,7 @@ $slides_tablet = max( 1, min( 4, $slides_tablet ) );
 $slides_mobile = isset( $attributes['slidesMobile'] ) ? absint( $attributes['slidesMobile'] ) : 1;
 $slides_mobile = max( 1, min( 3, $slides_mobile ) );
 
-$carousel_id = wp_unique_id( 'devtask-carousel-' );
+$carousel_id = wp_unique_prefixed_id( 'devtask-carousel-' );
 $track_id    = $carousel_id . '-track';
 
 /*

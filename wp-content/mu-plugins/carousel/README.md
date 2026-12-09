@@ -27,7 +27,7 @@ A custom, accessible, responsive Gutenberg carousel (slider) block implemented a
 | Vanilla JS & CSS (no jQuery), conditional loading | `view.js` uses only standard DOM APIs (`view.asset.php` has `dependencies => []`) and is registered via `block.json` `"viewScript"`, so WordPress enqueues it only on pages containing `devtask/carousel` |
 | Keyboard accessibility & ARIA | `role="region"`, `aria-roledescription="carousel"`, slide `role="group"`, `role="tablist"`/`role="tab"` dots, `ArrowLeft`/`ArrowRight`/`Tab` navigation, `tabindex="-1"` on off-screen slide links, and `aria-live` status updates |
 | Autoplay pause rules | Autoplay automatically pauses on hover (`mouseenter`), focus within the block (`focusin`), hidden browser tab (`visibilitychange`), and `prefers-reduced-motion: reduce` |
-| Multiple carousels, responsive, lazy loading | Unique per-instance IDs via `wp_unique_id()`, isolated controller state per `.wp-block-devtask-carousel` element, responsive CSS flex widths, and `loading="lazy"` on all `<img>` tags |
+| Multiple carousels, responsive, lazy loading | Unique per-instance IDs via `wp_unique_prefixed_id()`, isolated controller state per `.wp-block-devtask-carousel` element, responsive CSS flex widths, and `loading="lazy"` on all `<img>` tags |
 | Escaped output & `save()` returns `null` | `save: () => null` in `index.js`; `render.php` sanitizes/escapes all strings, attributes, and URLs via `esc_html()`, `esc_attr()`, `esc_url()`, and `get_block_wrapper_attributes()` |
 
 ---
@@ -72,7 +72,7 @@ WordPress Boot
    - `viewScript` (`build/carousel/view.js`) — loaded **only** on frontend pages where `devtask/carousel` is rendered.
    - `render` (`build/carousel/render.php`) — server-side render callback.
 3. **Editing & Saving**: In Gutenberg, `edit.js` stores slides and settings in block attributes. Because `index.js` defines `save: () => null`, Gutenberg saves no static HTML to `post_content`—only the block attributes JSON comment.
-4. **Server-Side Rendering (`render.php`)**: When a page containing the block is viewed, WordPress passes `$attributes`, `$content`, and `$block` to `render.php`. PHP filters out completely empty slides, clamps numeric settings, generates a unique ID with `wp_unique_id( 'devtask-carousel-' )`, renders responsive lazy-loaded images, escapes all content, and emits `data-*` attributes and CSS variables (`--devtask-slides-desktop`, `--devtask-slides-tablet`, `--devtask-slides-mobile`) on the wrapper `<div>`.
+4. **Server-Side Rendering (`render.php`)**: When a page containing the block is viewed, WordPress passes `$attributes`, `$content`, and `$block` to `render.php`. PHP filters out completely empty slides, clamps numeric settings, generates a unique ID with `wp_unique_prefixed_id( 'devtask-carousel-' )`, renders responsive lazy-loaded images, escapes all content, and emits `data-*` attributes and CSS variables (`--devtask-slides-desktop`, `--devtask-slides-tablet`, `--devtask-slides-mobile`) on the wrapper `<div>`.
 5. **Frontend Hydration (`view.js`)**: When `view.js` runs on `DOMContentLoaded` (or immediately if the DOM is already ready), `initAllCarousels()` finds every `.wp-block-devtask-carousel` element and initializes an independent controller (`initCarousel(root)`) with a `data-initialized="true"` guard.
 
 ---
