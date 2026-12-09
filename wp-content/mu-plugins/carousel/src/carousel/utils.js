@@ -138,6 +138,10 @@ export const extractMediaData = ( media ) => {
 		};
 	}
 
+	/**
+	 * WordPress mein har uploaded image ek attachment post hoti hai (wp_posts table mein). media.id us image ki unique
+	 * WordPress jab image upload karta hai to uske alag-alag sizes (thumbnail, medium, medium_large, large, full) generate karta hai aur unke URLs media.sizes object mein deta hai
+	 */
 	const imageId = Number.isInteger( media.id ) && media.id > 0 ? media.id : 0;
 	const imageUrl =
 		media?.sizes?.large?.url ||
