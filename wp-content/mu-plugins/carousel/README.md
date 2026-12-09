@@ -152,7 +152,7 @@ Pure, immutable functions used by `edit.js`:
 #### `src/carousel/render.php`
 - Loops over `$attributes['slides']`, validates types, trims invalid UTF-8 (`wp_check_invalid_utf8()`), and discards slides that have no image, heading, text, or valid button.
 - Returns early with no output if `$total_slides === 0`.
-- Renders Media Library images via `wp_get_attachment_image( $image_id, 'large', false, [ 'class' => 'devtask-carousel__image', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => $image_alt ] )` (falling back to attachment `_wp_attachment_image_alt` only if `imageAlt` key was omitted, and falling back to an escaped `<img>` with `loading="lazy"` when `imageId` is absent or unavailable).
+- Renders slide images directly from the escaped `imageUrl` as `<img class="devtask-carousel__image" src="..." alt="..." loading="lazy" decoding="async" />` (falling back to attachment `_wp_attachment_image_alt` meta if `imageAlt` was omitted).
 - Strips unsafe URL protocols via `esc_url()` (e.g., `javascript:` becomes `''`) and only renders the CTA `<a>` when both `buttonUrl` and `buttonText` are non-empty; adds `target="_blank"` when `buttonNewTab` is true.
 - Renders arrows when `$show_arrows && $total_slides > 1` and dot `role="tab"` buttons when `$show_dots && $total_slides > 1`.
 
@@ -191,8 +191,8 @@ Contains `:carousel` scripts pointing `--webpack-src-dir` to `wp-content/mu-plug
 | `slides` | `array` | `[]` | Array of slide objects (`imageId`, `imageUrl`, `imageAlt`, `heading`, `text`, `buttonText`, `buttonUrl`, `buttonNewTab`) | Rendered server-side HTML in `render.php` |
 | `autoplay` | `boolean` | `false` | `true` / `false` | `data-autoplay="true\|false"` |
 | `autoplaySpeed` | `integer` | `5000` | `1000`–`15000` ms (step `500`) | `data-autoplay-speed` |
-| `showArrows` | `boolean` | `true` | `true` / `false` | Controls rendering of `.devtask-carousel__arrow` buttons |
-| `showDots` | `boolean` | `true` | `true` / `false` | Controls rendering of `.devtask-carousel__dots` tablist |
+| `showArrows` | `boolean` | `false` | `true` / `false` | Controls rendering of `.devtask-carousel__arrow` buttons |
+| `showDots` | `boolean` | `false` | `true` / `false` | Controls rendering of `.devtask-carousel__dots` tablist |
 | `slidesDesktop` | `integer` | `1` | `1`–`6` (≥ 1024px) | `data-slides-desktop` & `--devtask-slides-desktop` |
 | `slidesTablet` | `integer` | `1` | `1`–`4` (768px–1023px) | `data-slides-tablet` & `--devtask-slides-tablet` |
 | `slidesMobile` | `integer` | `1` | `1`–`3` (< 768px) | `data-slides-mobile` & `--devtask-slides-mobile` |

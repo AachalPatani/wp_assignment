@@ -69,53 +69,16 @@ foreach ( $raw_slides as $raw_slide ) {
 	$button_url     = '' !== $raw_button_url ? esc_url( $raw_button_url ) : '';
 	$button_new_tab = ! empty( $raw_slide['buttonNewTab'] );
 
-	/*
-	 * $image_html = '' - Hum ek variable bana rahe hain jisme image ka final HTML store hoga.
-	 * Initially empty string.
-	 */
-	$image_html = '';
-	// Pehle WordPress Attachment ID se image generate karna.
-	/*
-	 * WordPress check karta hai ki given attachment ID actually image hai ya nahi.
-	 * Kyunki WordPress Media Library mein sirf images nahi, PDFs aur other files bhi ho sakti hain.
-	 * Dono conditions true hongi tabhi aage ka code chalega
-	 */
-	if ( $image_id > 0 && wp_attachment_is_image( $image_id ) ) {
-		/*
-		 * wp_get_attachment_image WordPress ka built-in function hai.
-		 * Iska kaam: Attachment ID ke basis par proper HTML image element generate karna.
-		 */
-		$image_html = wp_get_attachment_image(
-			$image_id,
-			'large', // Kaunsa image size.
-			false, // Icon ke liye nahi.
-			array(
-				'class'    => 'devtask-carousel__image',
-				'loading'  => 'lazy', // Image lazy loading enable karta hai. Browser image load karne ko defer kar sakta hai jab tak woh screen ke paas na aaye.
-				'decoding' => 'async', // Browser ko image decoding asynchronous karne ki hint deta hai.
-				'alt'      => $image_alt,
-			)
-		);
-	}
-
-	// Agar attachment se image HTML nahi bana toh fallback use hoga.
-	if ( '' === $image_html && '' !== $image_url ) {
-		$image_html = sprintf(
-			'<img class="devtask-carousel__image" src="%s" alt="%s" loading="lazy" decoding="async" />',
-			esc_url( $image_url ),
-			esc_attr( $image_alt )
-		);
-	}
-
 	$has_button = ( '' !== $button_url && '' !== $button_text );
 
 	// Completely empty slide skip karna.
-	if ( '' === $image_html && '' === $heading && '' === $text && ! $has_button ) {
+	if ( '' === $image_url && '' === $heading && '' === $text && ! $has_button ) {
 		continue;
 	}
 
 	$slides[] = array(
-		'image_html'     => $image_html,
+		'image_url'      => $image_url,
+		'image_alt'      => $image_alt,
 		'heading'        => $heading,
 		'text'           => $text,
 		'button_text'    => $button_text,
@@ -136,8 +99,8 @@ $autoplay = ! empty( $attributes['autoplay'] );
 $autoplay_speed = isset( $attributes['autoplaySpeed'] ) ? absint( $attributes['autoplaySpeed'] ) : 5000;
 $autoplay_speed = max( 1000, min( 15000, $autoplay_speed ) );
 
-$show_arrows = isset( $attributes['showArrows'] ) ? (bool) $attributes['showArrows'] : true;
-$show_dots   = isset( $attributes['showDots'] ) ? (bool) $attributes['showDots'] : true;
+$show_arrows = ! empty( $attributes['showArrows'] );
+$show_dots   = ! empty( $attributes['showDots'] );
 
 $slides_desktop = isset( $attributes['slidesDesktop'] ) ? absint( $attributes['slidesDesktop'] ) : 1;
 $slides_desktop = max( 1, min( 6, $slides_desktop ) );
@@ -225,10 +188,15 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						aria-label="<?php echo esc_attr( $slide_label ); ?>"
 					>
 						<div class="devtask-carousel__card">
-							<?php // image_html vo upper image ka HTML generate kiya tha na humne wrapper cutom html ke liye vo hai yeh. ?>
-							<?php if ( '' !== $slide['image_html'] ) : ?>
+							<?php if ( '' !== $slide['image_url'] ) : ?>
 								<div class="devtask-carousel__media">
-									<?php echo $slide['image_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<img
+										class="devtask-carousel__image"
+										src="<?php echo esc_url( $slide['image_url'] ); ?>"
+										alt="<?php echo esc_attr( $slide['image_alt'] ); ?>"
+										loading="lazy"
+										decoding="async"
+									/>
 								</div>
 							<?php endif; ?>
 

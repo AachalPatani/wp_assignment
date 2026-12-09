@@ -27,11 +27,11 @@
 		},
 		"showArrows": {
 			"type": "boolean",
-			"default": true
+			"default": false
 		},
 		"showDots": {
 			"type": "boolean",
-			"default": true
+			"default": false
 		},
 		"slidesDesktop": {
 			"type": "integer",
