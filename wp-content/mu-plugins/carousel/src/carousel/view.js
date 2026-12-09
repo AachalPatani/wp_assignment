@@ -115,25 +115,23 @@ function initCarousel( root ) {
 	//Ye function actual slide movement karta hai.
 	// offsetPx → kitne pixels move karna hai.
 	//animate → movement animation ke saath karna hai ya nahi.
-	function applyTransform( offsetPx, animate ) {
-		if ( ! animate || prefersReducedMotion ) {
-			track.style.transition = 'none';
-		} else {
-			track.style.transition = '';
-		}
-
+	function applyTransform( offsetPx, animate = true ) {
+		track.style.transition = animate ? '' : 'none';
 		//css transformation translate3d(x, y, z) element ko horizontal, vertical aur depth direction mein move kar sakta hai.
 		track.style.transform = `translate3d(${ -offsetPx }px, 0, 0)`;
 
-		if ( ! animate || prefersReducedMotion ) {
-			// Force reflow so subsequent animated transitions re-enable cleanly.
+		if ( ! animate ) {
+			/*
+			 * offsetWidth = DOM property (built‑in)
+			 * CSS transition ko reset karta hai taaki next animation sahi chale
+			 */
 			void track.offsetWidth;
 		}
 	}
 
 	//Jo slides visitor ko dikh nahi rahi hain, unke andar ke links aur buttons ko keyboard navigation se temporarily inaccessible banana.
 	function updateSlideA11y() {
-		//ex current index=1 ,visible slides=2, visbile end=1+2-1=2
+		//Yeh calculate karta hai: Visible group ka last slide index
 		const visibleEnd = currentIndex + slidesVisible - 1;
 		slides.forEach( ( slide, index ) => {
 			const isVisible = index >= currentIndex && index <= visibleEnd;
@@ -141,15 +139,17 @@ function initCarousel( root ) {
 
 			slide.querySelectorAll( 'a[href], button' ).forEach( ( el ) => {
 				if ( isVisible ) {
+					//Visible slide → tabindex remove → default tabbable behavior ON
 					el.removeAttribute( 'tabindex' );
 				} else {
+					//Hidden slide → tabindex="-1" → tabbable behavior OFF
 					el.setAttribute( 'tabindex', '-1' );
 				}
 			} );
 		} );
 	}
 
-	//Is function ka kaam hai current slide position ke according arrows aur dots update karna.
+	//updateControls() ka kaam hai prev/next buttons, dots, aur unke accessibility states ko update karna—based on maxIndex aur currentIndex
 	function updateControls() {
 		const hasScrollableRange = maxIndex > 0;
 
@@ -240,6 +240,7 @@ function initCarousel( root ) {
 		if ( ! statusEl ) {
 			return;
 		}
+		//Correct use of aria-live ensures dynamic content is accessible and prevents users from missing important updates.
 		statusEl.setAttribute(
 			'aria-live',
 			canRunAutoplay() ? 'off' : 'polite'
@@ -321,6 +322,13 @@ function initCarousel( root ) {
 		goTo( currentIndex + step, { wrap: true, userInitiated: true } );
 		if (
 			//Agar keyboard focus dots ke andar tha aur slide change hui, toh naye active dot par focus le jao.
+			/*
+			 * root.ownerDocument.activeElement
+			 * → Yeh batata hai ki abhi keyboard focus kis element par hai.
+			 *
+			 * dotsContainer.contains(...)
+			 * → Check karta hai ki focus dotsContainer ke andar tha ya nahi
+			 */
 			dotsContainer &&
 			dotsContainer.contains( root.ownerDocument.activeElement ) &&
 			dots[ currentIndex ]
@@ -344,6 +352,13 @@ function initCarousel( root ) {
 		isFocused = true;
 		syncAutoplay();
 	} );
+
+	/*
+	 * Focus carousel ke bahar chala gaya toh autoplay dobara start ho sakta hai.
+	 * event.relatedTarget batata hai focus ab kis element par ja raha hai.
+	 * Agar user ek input se doosre input par jaa raha hai, toh relatedTarget woh doosra input hoga.
+	 * Agar user focus ko poori container se bahar le jaa raha hai, toh relatedTarget ya toh null hoga ya container ke andar nahi hoga.
+	 */
 	root.addEventListener( 'focusout', ( event ) => {
 		if ( ! event.relatedTarget || ! root.contains( event.relatedTarget ) ) {
 			isFocused = false;
@@ -352,6 +367,16 @@ function initCarousel( root ) {
 	} );
 
 	// Pause autoplay when reduced motion is preferred.
+	/*
+	 * addEventListener('change', ...)
+	 * Jab user apne OS settings mein “Reduce Motion” toggle karta hai,
+	 * media query ka result change hota hai,aur yeh event fire hota hai.
+	 * Yeh browser ka built‑in mechanism hai
+	 *
+	 * event.matches -Change hone ke baad updated value deta hai:
+	 * true → ab reduced motion ON hai
+	 * false → ab reduced motion OFF hai
+	 */
 	if ( reducedMotionQuery && reducedMotionQuery.addEventListener ) {
 		reducedMotionQuery.addEventListener( 'change', ( event ) => {
 			prefersReducedMotion = event.matches;
@@ -360,6 +385,7 @@ function initCarousel( root ) {
 	}
 
 	// Pause autoplay when Browser tab hidden.
+	//visibilitychange aur document.hidden dono predefined, browser‑built‑in features hain.
 	document.addEventListener( 'visibilitychange', () => {
 		isDocumentHidden = Boolean( document.hidden );
 		syncAutoplay();
@@ -399,6 +425,7 @@ function initCarousel( root ) {
 		if ( isHorizontalSwipe ) {
 			const baseOffset = getSlideOffset( currentIndex );
 			track.style.transition = 'none';
+			//translate3d predifend func for moving element
 			track.style.transform = `translate3d(${ -baseOffset + dx }px, 0, 0)`;
 		}
 	};
@@ -420,6 +447,7 @@ function initCarousel( root ) {
 				userInitiated: true,
 			} );
 		} else {
+			//Track ko previous position par wapas laaya jaata hai aur autoplay sync hota hai.
 			applyTransform( getSlideOffset( currentIndex ), true );
 			syncAutoplay();
 		}
@@ -432,6 +460,7 @@ function initCarousel( root ) {
 		if ( event.button !== 0 && event.pointerType === 'mouse' ) {
 			return;
 		}
+		//Har pointer (touch, mouse, pen) ka ek unique pointerId hota hai
 		activePointerId = event.pointerId;
 		startSwipe( event.clientX, event.clientY );
 	} );
@@ -456,16 +485,22 @@ function initCarousel( root ) {
 
 	//Yahan do cheezein ho rahi hain:
 	//1. Browser viewport ka size change hone par layout dobara calculate karne ka arrangement hota hai.
-	//2. recalculateLayout() ko immediately call kiya jata hai. 
+	//2. recalculateLayout() ko immediately call kiya jata hai.
+	//ResizeObserver ek  API hai jo element ke size change ko detect karta hai.
 	if ( 'ResizeObserver' in window ) {
 		const observer = new window.ResizeObserver( () => {
 			recalculateLayout();
 		} );
 		observer.observe( viewport );
 	} else {
+		//Fallback for old browsers
 		window.addEventListener( 'resize', recalculateLayout );
 	}
 
+	/*
+	 * Function define karne ka matlab function execute karna nahi hota.
+	 * recalculateLayout() yahan explicitly call hua hai, isliye execute hota hai
+	 */
 	recalculateLayout();
 }
 
