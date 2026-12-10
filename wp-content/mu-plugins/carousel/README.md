@@ -96,6 +96,8 @@ wp-content/mu-plugins/
     │       ├── index.js / .css / .asset.php # Compiled editor bundle
     │       ├── style-index.css / -rtl.css   # Compiled shared/frontend styles
     │       └── view.js / .asset.php         # Compiled vanilla JS frontend bundle (0 dependencies)
+    ├── tests/
+    │   └── render-test.php                  # Standalone PHP unit tests for render.php (8 tests)
     └── src/carousel/                        # Source files
         ├── block.json                       # Block schema, attributes, supports, asset pointers
         ├── index.js                         # Block registration (edit + save: () => null)
@@ -225,7 +227,10 @@ npm run build:carousel        # Production build into wp-content/mu-plugins/caro
 npm run lint:js:carousel      # WordPress ESLint + Prettier check
 npm run lint:css:carousel     # WordPress Stylelint check on SCSS files
 npm run format:carousel       # Auto-format carousel JS/JSON files
-npm run test:unit:carousel    # Run Jest unit tests (utils.test.js & frontend-utils.test.js)
+npm run test:unit:carousel          # Run all Jest unit tests (utils.test.js & frontend-utils.test.js)
+npm run test:unit:carousel:utils    # Run only editor helper unit tests (13 tests)
+npm run test:unit:carousel:frontend # Run only frontend helper unit tests (12 tests)
+D:\xampp\php\php.exe wp-content/mu-plugins/carousel/tests/render-test.php  # Run standalone PHP tests for render.php (8 tests)
 ```
 
 For the full automated & manual QA checklist, see [TESTING.md](TESTING.md).

@@ -9,9 +9,10 @@ Run from the repository root:
 |---|---|---|
 | A1 | `npm run lint:js:carousel` | 0 errors |
 | A2 | `npm run lint:css:carousel` | 0 errors |
-| A3 | `npm run test:unit:carousel` | 2 suites, 25 unit tests pass |
+| A3 | `npm run test:unit:carousel` (or `:utils` / `:frontend`) | 2 suites, 25 unit tests pass (13 utils + 12 frontend) |
 | A4 | `npm run build:carousel` | Production bundle builds with zero errors and empty `view.asset.php` dependencies |
-| A5 | `php -l` on `devtask-carousel-loader.php`, `carousel.php`, and `render.php` | No PHP syntax errors |
+| A5 | `php -l` on `devtask-carousel-loader.php`, `carousel.php`, `render.php`, and `tests/render-test.php` | No PHP syntax errors |
+| A6 | `D:\xampp\php\php.exe wp-content/mu-plugins/carousel/tests/render-test.php` | 8 passed, 0 failed |
 
 ## 2. Manual browser verification checklist
 

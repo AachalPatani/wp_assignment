@@ -16,6 +16,8 @@
 		"lint:js:carousel": "wp-scripts lint-js wp-content/mu-plugins/carousel/src",
 		"test:unit": "wp-scripts test-unit-jest utils.test",
 		"test:unit:carousel": "wp-scripts test-unit-jest wp-content/mu-plugins/carousel/src/carousel/test",
+		"test:unit:carousel:utils": "wp-scripts test-unit-jest wp-content/mu-plugins/carousel/src/carousel/test/utils.test.js",
+		"test:unit:carousel:frontend": "wp-scripts test-unit-jest wp-content/mu-plugins/carousel/src/carousel/test/frontend-utils.test.js",
 		"packages-update": "wp-scripts packages-update",
 		"start": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build",
 		"start:carousel": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/carousel/src --output-path=wp-content/mu-plugins/carousel/build"
