@@ -321,9 +321,11 @@ function initCarousel( root ) {
 		const step = event.key === 'ArrowLeft' ? -1 : 1;
 		goTo( currentIndex + step, { wrap: true, userInitiated: true } );
 		if (
-			//Agar keyboard focus dots ke andar tha aur slide change hui, toh naye active dot par focus le jao.
 			/*
-			 * root.ownerDocument.activeElement
+			 * goTo() slide aur active dot update karta hai.
+			 * Ye if condition keyboard focus ko naye active dot par le jaati hai.
+			 *
+			 *  root.ownerDocument.activeElement
 			 * → Yeh batata hai ki abhi keyboard focus kis element par hai.
 			 *
 			 * dotsContainer.contains(...)

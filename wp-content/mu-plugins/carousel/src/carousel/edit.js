@@ -29,6 +29,11 @@ import {
 Ye React component ko WordPress se milne wale props hain 
 attributes = existing data read karna.
 setAttributes = existing data update karna. hota hai. */
+
+/**Gutenberg aapko ek helper deta hai
+ * useBlockProps() ek object return karta hai jisme WordPress block ke liye zaroori HTML attributes hote hain
+ * blockProps = WordPress block ke required HTML attributes
+ */
 export default function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps( {
 		className: 'devtask-carousel-editor',
@@ -284,8 +289,8 @@ export default function Edit( { attributes, setAttributes } ) {
 										: '' )
 								}
 								onMouseDown={ ( event ) => {
-									event.preventDefault();
-									event.stopPropagation();
+									event.preventDefault(); //Browser ka default action mat chalao
+									event.stopPropagation(); //slide ka click parent ke event ko trigger na kare
 								} }
 								onPointerDown={ ( event ) =>
 									handlePointerDown( event, index )
@@ -425,7 +430,7 @@ export default function Edit( { attributes, setAttributes } ) {
 										{ slide.imageUrl && (
 											<Button
 												variant="link"
-												isDestructive
+												isDestructive //batata hai ki action dangerous / irreversible hai 
 												onClick={ () =>
 													handleUpdateSlide( index, {
 														imageId: 0,

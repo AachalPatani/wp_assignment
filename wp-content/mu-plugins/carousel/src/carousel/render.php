@@ -45,6 +45,7 @@ foreach ( $raw_slides as $raw_slide ) {
 		$image_alt = trim( wp_check_invalid_utf8( $raw_slide['imageAlt'] ) );
 	} elseif ( $image_id > 0 ) {
 		// Agar image ID hai, toh WordPress Media Library se Alt Text nikalne ki koshish karega.
+		//get_post_meta() WordPress ka built-in PHP function hai, jo database ki wp_postmeta table se data retrieve karta hai.
 		$attachment_alt = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
 		$image_alt      = is_string( $attachment_alt ) ? trim( wp_check_invalid_utf8( $attachment_alt ) ) : '';
 	} else {
@@ -127,7 +128,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			$slides_tablet,
 			$slides_mobile
 		),
-		'role'                 => 'region',
+		'role'                 => 'region', //carousel container ko screen readers ke liye ek identifiable section (landmark) banata hai
 		'aria-roledescription' => __( 'carousel', 'carousel' ),
 		'aria-label'           => __( 'Featured slides', 'carousel' ),
 		'data-carousel-id'     => $carousel_id,
@@ -194,8 +195,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 										class="devtask-carousel__image"
 										src="<?php echo esc_url( $slide['image_url'] ); ?>"
 										alt="<?php echo esc_attr( $slide['image_alt'] ); ?>"
-										loading="lazy"
-										decoding="async"
+										loading="lazy" // Browser image ko tab load karega jab woh viewport ke paas aaye
+										decoding="async" // Decode background me hoga, page continue render karega
 									/>
 								</div>
 							<?php endif; ?>
@@ -219,6 +220,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 												<?php if ( $slide['button_new_tab'] ) : ?>
 													target="_blank"
 													rel="noopener noreferrer"
+													<?php // ensure karta hai ki new website tumhari original website ke browser window ko control na kar sake ?>
 												<?php endif; ?>
 											>
 												<?php echo esc_html( $slide['button_text'] ); ?>
@@ -272,7 +274,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					<?php // Batata hai ki ye dot kis slide track ko control karta hai. ?>
 					aria-label="<?php echo esc_attr( $dot_label ); ?>"
 					data-slide-index="<?php echo esc_attr( (string) $i ); ?>"
-					<?php // Har dot par uska index store karta hai. ?>
+					<?php // Ye har dot par uska slide index store karta hai.JavaScript baad mein is value ko read kar sakta hai. ?>
 					tabindex="<?php echo 0 === $i ? '0' : '-1'; ?>"
 				></button>
 			<?php endfor; ?>
