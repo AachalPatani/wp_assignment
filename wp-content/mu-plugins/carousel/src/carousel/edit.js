@@ -430,7 +430,7 @@ export default function Edit( { attributes, setAttributes } ) {
 										{ slide.imageUrl && (
 											<Button
 												variant="link"
-												isDestructive //batata hai ki action dangerous / irreversible hai 
+												isDestructive //batata hai ki action dangerous / irreversible hai
 												onClick={ () =>
 													handleUpdateSlide( index, {
 														imageId: 0,
