@@ -315,6 +315,10 @@ run_test(
 		assert_contains( 'aria-controls="devtask-carousel-2-track"', $multi );
 		assert_contains( 'data-slide-index="0"', $multi );
 		assert_contains( 'data-slide-index="1"', $multi );
+		assert_contains( 'aria-current="true"', $multi );
+		assert_not_contains( 'role="tablist"', $multi );
+		assert_not_contains( 'role="tab"', $multi );
+		assert_not_contains( 'aria-live=', $multi );
 	}
 );
 

@@ -23,9 +23,9 @@ A custom, accessible, responsive Gutenberg carousel (slider) block implemented a
 | Add, remove, and reorder slides in editor | Card-based slide editor in `edit.js` backed by immutable helpers in `utils.js` (Move Up/Down buttons, pointer drag handle `⋮⋮`, and Delete with confirmation on populated slides) |
 | Media Library image + alt text | `MediaUpload` + `MediaUploadCheck` pre-fills `imageId`, `imageUrl`, and `imageAlt` from Media Library metadata, with an editable Alt Text `TextControl` |
 | Block settings | Inspector Sidebar controls for `autoplay`, `autoplaySpeed`, `showArrows`, `showDots`, and `slidesDesktop` / `slidesTablet` / `slidesMobile` |
-| Arrows, dots, and touch swipe | Vanilla JS handlers for Prev/Next buttons, Tablist dots, and horizontal swipe via `PointerEvent` (`pointerdown`/`pointermove`/`pointerup`/`pointercancel`) |
+| Arrows, dots, and touch swipe | Vanilla JS handlers for Prev/Next buttons, Pagination dots, and horizontal swipe via `PointerEvent` (`pointerdown`/`pointermove`/`pointerup`/`pointercancel`) |
 | Vanilla JS & CSS (no jQuery), conditional loading | `view.js` uses only standard DOM APIs (`view.asset.php` has `dependencies => []`) and is registered via `block.json` `"viewScript"`, so WordPress enqueues it only on pages containing `devtask/carousel` |
-| Keyboard accessibility & ARIA | `role="region"`, `aria-roledescription="carousel"`, slide `role="group"`, `role="tablist"`/`role="tab"` dots, `ArrowLeft`/`ArrowRight`/`Tab` navigation, `tabindex="-1"` on off-screen slide links, and `aria-live` status updates |
+| Keyboard accessibility & ARIA | `role="region"`, `aria-roledescription="carousel"`, slide `role="group"`, `role="group"` pagination dots with `aria-current="true"`, `ArrowLeft`/`ArrowRight`/`Tab` navigation, and `tabindex="-1"` on off-screen slide links |
 | Autoplay pause rules | Autoplay automatically pauses on hover (`mouseenter`), focus within the block (`focusin`), hidden browser tab (`visibilitychange`), and `prefers-reduced-motion: reduce` |
 | Multiple carousels, responsive, lazy loading | Unique per-instance IDs via `wp_unique_prefixed_id()`, isolated controller state per `.wp-block-devtask-carousel` element, responsive CSS flex widths, and `loading="lazy"` on all `<img>` tags |
 | Escaped output & `save()` returns `null` | `save: () => null` in `index.js`; `render.php` sanitizes/escapes all strings, attributes, and URLs via `esc_html()`, `esc_attr()`, `esc_url()`, and `get_block_wrapper_attributes()` |
@@ -156,7 +156,7 @@ Pure, immutable functions used by `edit.js`:
 - Returns early with no output if `$total_slides === 0`.
 - Renders slide images directly from the escaped `imageUrl` as `<img class="devtask-carousel__image" src="..." alt="..." loading="lazy" decoding="async" />` (falling back to attachment `_wp_attachment_image_alt` meta if `imageAlt` was omitted).
 - Strips unsafe URL protocols via `esc_url()` (e.g., `javascript:` becomes `''`) and only renders the CTA `<a>` when both `buttonUrl` and `buttonText` are non-empty; adds `target="_blank"` when `buttonNewTab` is true.
-- Renders arrows when `$show_arrows && $total_slides > 1` and dot `role="tab"` buttons when `$show_dots && $total_slides > 1`.
+- Renders arrows when `$show_arrows && $total_slides > 1` and dot `<button>` elements (`aria-current="true"` on the active dot) when `$show_dots && $total_slides > 1`.
 
 #### `src/carousel/frontend-utils.js`
 Pure functions bundled into `view.js` and tested independently in Jest:
@@ -194,7 +194,7 @@ Contains `:carousel` scripts pointing `--webpack-src-dir` to `wp-content/mu-plug
 | `autoplay` | `boolean` | `false` | `true` / `false` | `data-autoplay="true\|false"` |
 | `autoplaySpeed` | `integer` | `5000` | `1000`–`15000` ms (step `500`) | `data-autoplay-speed` |
 | `showArrows` | `boolean` | `false` | `true` / `false` | Controls rendering of `.devtask-carousel__arrow` buttons |
-| `showDots` | `boolean` | `false` | `true` / `false` | Controls rendering of `.devtask-carousel__dots` tablist |
+| `showDots` | `boolean` | `false` | `true` / `false` | Controls rendering of `.devtask-carousel__dots` buttons |
 | `slidesDesktop` | `integer` | `1` | `1`–`6` (≥ 1024px) | `data-slides-desktop` & `--devtask-slides-desktop` |
 | `slidesTablet` | `integer` | `1` | `1`–`4` (768px–1023px) | `data-slides-tablet` & `--devtask-slides-tablet` |
 | `slidesMobile` | `integer` | `1` | `1`–`3` (< 768px) | `data-slides-mobile` & `--devtask-slides-mobile` |
@@ -206,8 +206,7 @@ Contains `:carousel` scripts pointing `--webpack-src-dir` to `wp-content/mu-plug
 - **Accessibility (WAI-ARIA Carousel Pattern)**:
   - Root: `role="region"`, `aria-roledescription="carousel"`, `aria-label="Featured slides"`.
   - Slides: `role="group"`, `aria-roledescription="slide"`, `aria-label="Slide X of Y"`; off-screen slides get `aria-hidden="true"` and their focusable descendants get `tabindex="-1"`.
-  - Pagination dots: `role="tablist"` container with `role="tab"` buttons (`aria-selected`, `aria-controls`, roving `tabindex`).
-  - Status live region (`.devtask-carousel__status.screen-reader-text`): `aria-live="off"` while autoplay is actively ticking (prevents screen-reader spam) and `aria-live="polite"` when paused or on manual navigation (`"Slide X of Y"` or `"Showing slides X to Y of Z"`).
+  - Pagination dots: `role="group"` container with standard `<button>` elements (`aria-label`, `aria-controls`, `aria-current="true"` on the active dot).
 - **Security**:
   - Direct file access blocked in all PHP files (`if ( ! defined( 'ABSPATH' ) ) exit;`).
   - Plain text fields (`heading`, `text`, `buttonText`) stripped of invalid UTF-8 and escaped with `esc_html()`.

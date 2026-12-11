@@ -41,7 +41,6 @@ function initCarousel( root ) {
 				dotsContainer.querySelectorAll( '.devtask-carousel__dot' )
 			)
 		: [];
-	const statusEl = root.querySelector( '.devtask-carousel__status' );
 
 	const totalSlides = slides.length;
 	const autoplayEnabled = root.dataset.autoplay === 'true';
@@ -170,29 +169,12 @@ function initCarousel( root ) {
 			dot.hidden = ! isDotVisible;
 			const isActive = index === currentIndex;
 			dot.classList.toggle( 'is-active', isActive );
-			dot.setAttribute( 'aria-selected', isActive ? 'true' : 'false' );
-			dot.setAttribute( 'tabindex', isActive ? '0' : '-1' );
+			if ( isActive ) {
+				dot.setAttribute( 'aria-current', 'true' );
+			} else {
+				dot.removeAttribute( 'aria-current' );
+			}
 		} );
-	}
-
-	//Is function ka kaam hai user ko screen reader ke through batana ki abhi kaunsi slide visible hai.
-	function announceSlide( userInitiated ) {
-		if ( ! statusEl ) {
-			return;
-		}
-		/*
-		 * Agar slide automatically autoplay ki wajah se change hui hai toh yahan message announce nahi hoga.
-		 * Agar user ne arrow, dot, keyboard ya swipe se slide change ki hai toh message announce ho sakta hai.
-		 */
-		if ( ! userInitiated ) {
-			return;
-		}
-		const start = currentIndex + 1;
-		const end = Math.min( totalSlides, currentIndex + slidesVisible );
-		statusEl.textContent =
-			slidesVisible > 1 && end > start
-				? `Showing slides ${ start } to ${ end } of ${ totalSlides }`
-				: `Slide ${ start } of ${ totalSlides }`;
 	}
 
 	/*
@@ -211,11 +193,9 @@ function initCarousel( root ) {
 		 * Slide change hone ke baad:
 		 * - Hidden/visible slides ki accessibility update.
 		 * - Arrows aur dots update.
-		 * - Screen reader message update, agar user action tha.
 		 */
 		updateSlideA11y(); //Accessibility update karo.
 		updateControls(); //Arrows aur dots update karo.
-		announceSlide( userInitiated ); //Screen reader ko announce karo.
 
 		//Agar user ne khud slide change ki, toh autoplay timer reset hota hai.
 		if ( userInitiated ) {
@@ -235,24 +215,11 @@ function initCarousel( root ) {
 			isDocumentHidden,
 		} );
 
-	//Ye screen reader ke status element ka behaviour update karta hai.
-	function updateLiveRegionMode() {
-		if ( ! statusEl ) {
-			return;
-		}
-		//Correct use of aria-live ensures dynamic content is accessible and prevents users from missing important updates.
-		statusEl.setAttribute(
-			'aria-live',
-			canRunAutoplay() ? 'off' : 'polite'
-		);
-	}
-
 	function stopAutoplay() {
 		if ( autoplayTimer !== null ) {
 			window.clearInterval( autoplayTimer );
 			autoplayTimer = null;
 		}
-		updateLiveRegionMode();
 	}
 
 	//Ye decide karta hai ki autoplay start hona chahiye ya nahi.
@@ -266,7 +233,6 @@ function initCarousel( root ) {
 		autoplayTimer = window.setInterval( () => {
 			goTo( currentIndex + 1, { wrap: true, animate: true } );
 		}, autoplaySpeed );
-		updateLiveRegionMode();
 	}
 
 	//Responsive layout calculate karna, screen size ke according carousel ko adjust karta hai.
@@ -320,23 +286,6 @@ function initCarousel( root ) {
 		event.preventDefault();
 		const step = event.key === 'ArrowLeft' ? -1 : 1;
 		goTo( currentIndex + step, { wrap: true, userInitiated: true } );
-		if (
-			/*
-			 * goTo() slide aur active dot update karta hai.
-			 * Ye if condition keyboard focus ko naye active dot par le jaati hai.
-			 *
-			 *  root.ownerDocument.activeElement
-			 * → Yeh batata hai ki abhi keyboard focus kis element par hai.
-			 *
-			 * dotsContainer.contains(...)
-			 * → Check karta hai ki focus dotsContainer ke andar tha ya nahi
-			 */
-			dotsContainer &&
-			dotsContainer.contains( root.ownerDocument.activeElement ) &&
-			dots[ currentIndex ]
-		) {
-			dots[ currentIndex ].focus();
-		}
 	} );
 
 	// Pause autoplay on hover.

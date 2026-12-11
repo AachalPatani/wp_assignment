@@ -141,8 +141,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 );
 ?>
 <div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<p class="devtask-carousel__status screen-reader-text" aria-live="<?php echo $autoplay ? 'off' : 'polite'; ?>" aria-atomic="true"></p>
-
 	<?php
 	/*
 	 * Ye main visual area ka wrapper hai.
@@ -195,8 +193,10 @@ $wrapper_attributes = get_block_wrapper_attributes(
 										class="devtask-carousel__image"
 										src="<?php echo esc_url( $slide['image_url'] ); ?>"
 										alt="<?php echo esc_attr( $slide['image_alt'] ); ?>"
-										loading="lazy" // Browser image ko tab load karega jab woh viewport ke paas aaye
-										decoding="async" // Decode background me hoga, page continue render karega
+										loading="lazy"
+										<?php // Browser image ko tab load karega jab woh viewport ke paas aaye ?>
+										decoding="async"
+										<?php // Decode background me hoga, page continue render karega ?>
 									/>
 								</div>
 							<?php endif; ?>
@@ -253,7 +253,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<?php if ( $show_dots && $total_slides > 1 ) : ?>
 		<div
 			class="devtask-carousel__dots"
-			role="tablist"
+			role="group"
 			aria-label="<?php esc_attr_e( 'Slide pagination', 'carousel' ); ?>"
 		>
 			<?php for ( $i = 0; $i < $total_slides; $i++ ) : ?>
@@ -267,15 +267,14 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				<button
 					type="button"
 					class="devtask-carousel__dot<?php echo 0 === $i ? ' is-active' : ''; ?>"
-					role="tab"
-					aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"
-					<?php // First dot ke liye true, baaki ke liye false. ?>
+					<?php if ( 0 === $i ) : ?>
+						aria-current="true"
+					<?php endif; ?>
 					aria-controls="<?php echo esc_attr( $track_id ); ?>"
 					<?php // Batata hai ki ye dot kis slide track ko control karta hai. ?>
 					aria-label="<?php echo esc_attr( $dot_label ); ?>"
 					data-slide-index="<?php echo esc_attr( (string) $i ); ?>"
 					<?php // Ye har dot par uska slide index store karta hai.JavaScript baad mein is value ko read kar sakta hai. ?>
-					tabindex="<?php echo 0 === $i ? '0' : '-1'; ?>"
 				></button>
 			<?php endfor; ?>
 		</div>
