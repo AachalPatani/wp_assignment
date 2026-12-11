@@ -8,19 +8,26 @@
 	"scripts": {
 		"build": "wp-scripts build --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build",
 		"build:carousel": "wp-scripts build --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/carousel/src --output-path=wp-content/mu-plugins/carousel/build",
+		"build:currency-converter": "wp-scripts build --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/currency-converter/src --output-path=wp-content/mu-plugins/currency-converter/build",
 		"format": "wp-scripts format wp-content/mu-plugins/faq/src",
 		"format:carousel": "wp-scripts format wp-content/mu-plugins/carousel/src",
+		"format:currency-converter": "wp-scripts format wp-content/mu-plugins/currency-converter/src",
 		"lint:css": "wp-scripts lint-style \"wp-content/mu-plugins/faq/src/**/*.scss\"",
 		"lint:css:carousel": "wp-scripts lint-style \"wp-content/mu-plugins/carousel/src/**/*.scss\"",
+		"lint:css:currency-converter": "wp-scripts lint-style \"wp-content/mu-plugins/currency-converter/src/**/*.scss\"",
 		"lint:js": "wp-scripts lint-js wp-content/mu-plugins/faq/src",
 		"lint:js:carousel": "wp-scripts lint-js wp-content/mu-plugins/carousel/src",
+		"lint:js:currency-converter": "wp-scripts lint-js wp-content/mu-plugins/currency-converter/src",
 		"test:unit": "wp-scripts test-unit-jest utils.test",
 		"test:unit:carousel": "wp-scripts test-unit-jest wp-content/mu-plugins/carousel/src/carousel/test",
 		"test:unit:carousel:utils": "wp-scripts test-unit-jest wp-content/mu-plugins/carousel/src/carousel/test/utils.test.js",
 		"test:unit:carousel:frontend": "wp-scripts test-unit-jest wp-content/mu-plugins/carousel/src/carousel/test/frontend-utils.test.js",
+		"test:unit:currency-converter": "wp-scripts test-unit-jest wp-content/mu-plugins/currency-converter/src/currency-converter/test",
+		"typecheck": "tsc --noEmit",
 		"packages-update": "wp-scripts packages-update",
 		"start": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/faq/src --output-path=wp-content/mu-plugins/faq/build",
-		"start:carousel": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/carousel/src --output-path=wp-content/mu-plugins/carousel/build"
+		"start:carousel": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/carousel/src --output-path=wp-content/mu-plugins/carousel/build",
+		"start:currency-converter": "wp-scripts start --webpack-copy-php --blocks-manifest --webpack-src-dir=wp-content/mu-plugins/currency-converter/src --output-path=wp-content/mu-plugins/currency-converter/build"
 	},
 	"dependencies": {
 		"@wordpress/block-editor": "latest",
@@ -30,7 +37,9 @@
 		"@wordpress/i18n": "latest"
 	},
 	"devDependencies": {
+		"@types/react": "^19.3.3",
 		"@wordpress/scripts": "^37.2.0",
-		"jest": "^30.5.2"
+		"jest": "^30.5.2",
+		"typescript": "^6.0.3"
 	}
 }
