@@ -24,7 +24,7 @@ A custom classic WordPress theme (**PayFlow**) built completely from scratch (no
 |---|---|
 | Custom theme from scratch (no starter/ready-made theme, no page builder) | Hand-written classic PHP theme in `wp-content/themes/payflow/` using native WordPress template hierarchy and Gutenberg blocks. |
 | Installs & activates without errors or PHP warnings (`WP_DEBUG` on) | Strict `ABSPATH` guards, `esc_html()` / `esc_attr()` / `esc_url()` escaping, proper theme hooks, and verified with `WP_DEBUG`, `WP_DEBUG_LOG`, and `php -l` with zero warnings or errors. |
-| Header with logo or site title & Primary Menu editable from **Appearance > Menus**, responsive mobile menu, and dropdown | `header.php` renders `the_custom_logo()` (or SVG mark + `bloginfo( 'name' )`), a mobile `.menu-toggle` button, and `wp_nav_menu( 'primary' )` with `Payflow_Walker_Nav_Menu` adding `.submenu-toggle` buttons for dropdown items. |
+| Header with logo or site title & Primary Menu editable from **Appearance > Menus**, responsive mobile menu, and dropdown | `header.php` renders `the_custom_logo()` (or SVG mark + `bloginfo( 'name' )`), a mobile `.menu-toggle` button, and `wp_nav_menu( 'primary' )` using WordPress's built-in `.menu-item-has-children` & `.sub-menu` markup. |
 | Footer with widget area or menu and dynamic copyright year | `footer.php` renders two widget areas (`footer-1`, `footer-2` editable from **Appearance > Widgets**), the `footer` nav menu (`Appearance > Menus`), and `&copy; {year} {site name}` powered by `wp_date( 'Y' )`. |
 | Home page set as front page with Hero + FAQ, Accordion, Currency Converter, and Carousel blocks | Published **Home** page (`page_on_front`, `show_on_front = 'page'`) rendered via `front-page.php` containing the Hero section, `devtask/carousel`, `devtask/currency-converter`, `core/accordion`, and `devtask/faq`. |
 | Responsive on mobile, tablet, and desktop; scripts and styles enqueued properly | Mobile-first responsive rules in `assets/css/main.css` across `< 640px`, `>= 640px`, `>= 768px`, and `>= 960px` breakpoints; `style.css`, `main.css`, and `navigation.js` enqueued via `wp_enqueue_scripts`. |
@@ -41,7 +41,7 @@ WordPress Request (e.g. http://localhost/aachal/Task%201/)
   │    └─ devtask-currency-converter-loader.php -> registers devtask/currency-converter
   │
   └─ wp-content/themes/payflow/
-       ├─ functions.php   -> theme supports, menus, footer sidebars, asset enqueuing, menu walker
+       ├─ functions.php   -> theme supports, menus, footer sidebars, asset enqueuing
        ├─ front-page.php  -> renders static front page ("Home", ID 129)
        │    ├─ get_header() -> header.php (logo/title, hamburger toggle, Primary Menu + dropdown)
        │    ├─ the_content() -> Hero + devtask/carousel + devtask/currency-converter + core/accordion + devtask/faq
@@ -58,7 +58,7 @@ WordPress Request (e.g. http://localhost/aachal/Task%201/)
 | File | Purpose / What It Does |
 |---|---|
 | `wp-content/themes/payflow/style.css` | WordPress theme header metadata (`Theme Name: PayFlow`, `Text Domain: payflow`, version, requirements) required for WordPress to recognize and install the theme. |
-| `wp-content/themes/payflow/functions.php` | Core theme setup (`payflow_setup` on `after_setup_theme`), footer widget registration (`payflow_widgets_init` on `widgets_init`), stylesheet & script enqueuing (`payflow_enqueue_assets` on `wp_enqueue_scripts`), `Payflow_Walker_Nav_Menu` for dropdown toggle buttons, `payflow_primary_menu_fallback()`, and `payflow_body_classes()`. |
+| `wp-content/themes/payflow/functions.php` | Core theme setup (`payflow_setup` on `after_setup_theme`), footer widget registration (`payflow_widgets_init` on `widgets_init`), stylesheet & script enqueuing (`payflow_enqueue_assets` on `wp_enqueue_scripts`), and `payflow_body_classes()`. |
 | `wp-content/themes/payflow/header.php` | Outputs HTML5 `<head>`, `wp_head()`, `wp_body_open()`, skip-to-content link, sticky `.site-header` with custom logo or SVG brand mark + site title, mobile `.menu-toggle` button, and `<nav id="primary-navigation">` rendering the `primary` menu. |
 | `wp-content/themes/payflow/footer.php` | Outputs `.site-footer` with brand/tagline column, `footer-1` and `footer-2` widget areas (`dynamic_sidebar()`), `footer` nav menu (`wp_nav_menu()`), dynamic copyright year (`wp_date( 'Y' )`), and `wp_footer()`. |
 | `wp-content/themes/payflow/front-page.php` | Static front page template used when **Home** is set as the front page; runs the main loop and `the_content()` with full-width/wide block alignment support. |
@@ -68,7 +68,7 @@ WordPress Request (e.g. http://localhost/aachal/Task%201/)
 | `wp-content/themes/payflow/404.php` | Custom 404 Not Found error page with a button linking back to the Home page. |
 | `wp-content/themes/payflow/assets/css/main.css` | Main responsive stylesheet: CSS custom properties, sticky header, mobile drawer (`< 960px`), desktop hover/focus/click dropdowns (`>= 960px`), Hero stats/buttons, `core/accordion` styling, Currency Converter card integration, and responsive footer grid. |
 | `wp-content/themes/payflow/assets/css/editor.css` | Editor stylesheet loaded via `add_editor_style( 'assets/css/editor.css' )` so Gutenberg block typography and accordion styling match the frontend. |
-| `wp-content/themes/payflow/assets/js/navigation.js` | Dependency-free vanilla JavaScript (`defer`) controlling the mobile hamburger menu, `.submenu-toggle` dropdown expansion/collapse, outside-click & `Escape` key closing, anchor-link drawer closing on mobile, and resize cleanup across `960px`. |
+| `wp-content/themes/payflow/assets/js/navigation.js` | Dependency-free vanilla JavaScript (`defer`) controlling the mobile hamburger menu drawer, outside-click & `Escape` key closing, anchor-link drawer closing on mobile, and resize cleanup across `960px`. |
 | `wp-content/themes/payflow/assets/images/slide-instant-transfers.svg` | Vector illustration for Carousel slide 1 (*Instant Global Transfers*). |
 | `wp-content/themes/payflow/assets/images/slide-transparent-fees.svg` | Vector illustration for Carousel slide 2 (*Transparent Pricing*). |
 | `wp-content/themes/payflow/assets/images/slide-bank-security.svg` | Vector illustration for Carousel slide 3 (*Bank-Grade Security*). |
@@ -109,8 +109,8 @@ WordPress automatically loads top-level loader files from `wp-content/mu-plugins
   - `FAQ` → `#faq`
   - `Send Money` → `#converter`
 - **Responsive & Accessible Behavior**:
-  - **Desktop (`>= 960px`)**: Horizontal navigation bar; dropdown opens on hover, keyboard focus (`:focus-within`), or clicking the `.submenu-toggle` chevron button.
-  - **Mobile / Tablet (`< 960px`)**: Collapses into a hamburger **Menu** button (`aria-expanded`, `aria-controls="primary-navigation"`). Clicking expands the full-width navigation panel, and `.submenu-toggle` expands nested sub-items inline. Pressing `Escape` or clicking outside closes open menus.
+  - **Desktop (`>= 960px`)**: Horizontal navigation bar; dropdown opens automatically on hover or keyboard focus (`:focus-within`) with a pure CSS chevron indicator.
+  - **Mobile / Tablet (`< 960px`)**: Collapses into a hamburger **Menu** button (`aria-expanded`, `aria-controls="primary-navigation"`). Clicking opens the full-width navigation drawer with nested `.sub-menu` items cleanly indented; pressing `Escape` or clicking outside closes it.
 
 ---
 

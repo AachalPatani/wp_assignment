@@ -74,8 +74,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 						'menu_class'     => 'primary-menu',
 						'container'      => false,
 						'depth'          => 3,
-						'walker'         => new Payflow_Walker_Nav_Menu(),
-						'fallback_cb'    => 'payflow_primary_menu_fallback',
 					)
 				);
 				?>

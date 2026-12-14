@@ -133,69 +133,6 @@ function payflow_enqueue_assets() {
 add_action( 'wp_enqueue_scripts', 'payflow_enqueue_assets' );
 
 /**
- * Custom nav menu walker that adds accessible dropdown toggle buttons for parent items.
- */
-class Payflow_Walker_Nav_Menu extends Walker_Nav_Menu {
-	/**
-	 * Starts the element output and appends a submenu toggle button when children exist.
-	 *
-	 * @param string   $output Used to append additional content (passed by reference).
-	 * @param WP_Post  $data_object Menu item data object.
-	 * @param int      $depth Depth of menu item.
-	 * @param stdClass $args An object of wp_nav_menu() arguments.
-	 * @param int      $current_object_id Optional. ID of the current menu item.
-	 */
-	public function start_el( &$output, $data_object, $depth = 0, $args = null, $current_object_id = 0 ) {
-		$item_output = '';
-		parent::start_el( $item_output, $data_object, $depth, $args, $current_object_id );
-
-		$classes      = empty( $data_object->classes ) ? array() : (array) $data_object->classes;
-		$has_children = in_array( 'menu-item-has-children', $classes, true );
-
-		if ( $has_children ) {
-			$item_title = apply_filters( 'the_title', $data_object->title, $data_object->ID );
-			$toggle_btn = sprintf(
-				'<button type="button" class="submenu-toggle" aria-expanded="false" aria-label="%1$s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>',
-				/* translators: %s: Menu item label. */
-				esc_attr( sprintf( __( 'Toggle submenu for %s', 'payflow' ), wp_strip_all_tags( $item_title ) ) )
-			);
-
-			$link_pos = strpos( $item_output, '</a>' );
-			if ( false !== $link_pos ) {
-				$item_output = substr_replace( $item_output, '</a>' . $toggle_btn, $link_pos, 4 );
-			}
-		}
-
-		$output .= $item_output;
-	}
-}
-
-/**
- * Fallback menu displayed when no Primary Menu is assigned under Appearance > Menus.
- */
-function payflow_primary_menu_fallback() {
-	?>
-	<ul id="primary-menu" class="primary-menu">
-		<li class="menu-item"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'payflow' ); ?></a></li>
-		<li class="menu-item menu-item-has-children">
-			<a href="<?php echo esc_url( home_url( '/#features' ) ); ?>"><?php esc_html_e( 'Features', 'payflow' ); ?></a>
-			<button type="button" class="submenu-toggle" aria-expanded="false" aria-label="<?php esc_attr_e( 'Toggle submenu for Features', 'payflow' ); ?>">
-				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-					<path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-				</svg>
-			</button>
-			<ul class="sub-menu">
-				<li class="menu-item"><a href="<?php echo esc_url( home_url( '/#carousel' ) ); ?>"><?php esc_html_e( 'Carousel Showcase', 'payflow' ); ?></a></li>
-				<li class="menu-item"><a href="<?php echo esc_url( home_url( '/#converter' ) ); ?>"><?php esc_html_e( 'Currency Converter', 'payflow' ); ?></a></li>
-				<li class="menu-item"><a href="<?php echo esc_url( home_url( '/#accordion' ) ); ?>"><?php esc_html_e( 'Transfer Guide', 'payflow' ); ?></a></li>
-			</ul>
-		</li>
-		<li class="menu-item"><a href="<?php echo esc_url( home_url( '/#faq' ) ); ?>"><?php esc_html_e( 'FAQ', 'payflow' ); ?></a></li>
-	</ul>
-	<?php
-}
-
-/**
  * Adds custom classes to the array of body classes.
  *
  * @param string[] $classes Classes for the body element.
