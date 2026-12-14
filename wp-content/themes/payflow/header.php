@@ -20,8 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php wp_body_open(); ?>
 
 <div id="page" class="site">
-	<a class="skip-link screen-reader-text" href="#main-content">
-		<?php esc_html_e( 'Skip to content', 'payflow' ); ?>
+	<a class="skip-link screen-reader-text" >
 	</a>
 
 	<header id="masthead" class="site-header" role="banner">
@@ -46,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<button
 				type="button"
 				class="menu-toggle"
-				aria-controls="primary-navigation"
+				aria-controls="primary-navigation" <?php /* Ye batata hai ki button kis element ko control karta hai. Neeche navigation ka ID hai: */ ?>
 				aria-expanded="false"
 				aria-label="<?php esc_attr_e( 'Toggle navigation menu', 'payflow' ); ?>"
 			>
@@ -58,6 +57,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<span class="menu-toggle__text"><?php esc_html_e( 'Menu', 'payflow' ); ?></span>
 			</button>
 
+			<!--
+				Ye three empty spans hamburger icon ki three horizontal lines banate hain.
+				Inka appearance CSS se control hota hai.
+			-->
 			<nav
 				id="primary-navigation"
 				class="main-navigation"

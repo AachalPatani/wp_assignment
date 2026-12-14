@@ -48,6 +48,7 @@ if ( ! function_exists( 'payflow_setup' ) ) {
 			)
 		);
 
+		// Gutenberg block support.
 		add_theme_support( 'align-wide' );
 		add_theme_support( 'wp-block-styles' );
 		add_theme_support( 'responsive-embeds' );
