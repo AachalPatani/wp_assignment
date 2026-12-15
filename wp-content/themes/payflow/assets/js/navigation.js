@@ -1,5 +1,6 @@
 /**
  * PayFlow responsive mobile menu toggle.
+ * IIFE-Immediately Invoked Function Expression.js concept in which function define hote hi immediately execute ho jata hai.
  */
 ( function () {
 	'use strict';
@@ -27,6 +28,8 @@
 	} );
 
 	// Close mobile drawer on anchor navigation within the page.
+	/**Kab call hota hai: Jab user mobile menu me kisi # wale link (jaise #carousel, #converter, #faq) par tap kare.
+	Kyun chahiye: Same-page #section par scroll karne se page reload nahi hota, isliye agar window.innerWidth < 960 hai toh setMobileMenuOpen( false ) drawer ko automatic band kar deta hai taaki user section dekh sake. */
 	nav.querySelectorAll( 'a[href*="#"]' ).forEach( ( link ) => {
 		link.addEventListener( 'click', () => {
 			if ( window.innerWidth < DESKTOP_BREAKPOINT ) {
@@ -42,15 +45,10 @@
 		}
 	} );
 
-	// Escape key closes mobile menu.
-	document.addEventListener( 'keydown', ( event ) => {
-		if ( event.key === 'Escape' && nav.classList.contains( 'is-open' ) ) {
-			setMobileMenuOpen( false );
-			toggleButton.focus();
-		}
-	} );
 
 	// Reset mobile drawer state when resizing to desktop.
+
+	/**window.innerWidth JavaScript ke built-in window object ki ek property hai jo abhi tumhari browser window (viewport) ki current width pixels (px) me batati hai. */
 	window.addEventListener( 'resize', () => {
 		if ( window.innerWidth >= DESKTOP_BREAKPOINT && nav.classList.contains( 'is-open' ) ) {
 			setMobileMenuOpen( false );

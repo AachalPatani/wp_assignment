@@ -16,7 +16,7 @@ get_header();
 	<div class="container">
 		<?php
 		while ( have_posts() ) :
-			the_post();
+			the_post(); //Current post ko global WordPress post object mein set karta hai.
 			?>
 			<article id="post-<?php the_ID(); ?>" <?php post_class( 'single-article' ); ?>>
 				<header class="entry-header">

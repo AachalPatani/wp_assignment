@@ -14,15 +14,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<?php wp_head(); ?>
+	<?php
+	/* WordPress hook jo <title>, functions.php me enqueued saari CSS (style.css, main.css), blocks ki CSS, aur WP Admin Bar assets <head> me inject karta hai. */
+	wp_head();
+	?>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
+<!-- <div id="page" class="site"> — Poore page ka outer flex container open hota hai (yeh footer.php line 79 par close hota hai). -->
 <div id="page" class="site">
-	<a class="skip-link screen-reader-text" >
-	</a>
 
+	<!-- Sticky top header start (navigation.js isi id="masthead" ko pakadta hai). -->
 	<header id="masthead" class="site-header" role="banner">
 		<div class="site-header__inner">
 			<div class="site-branding">
@@ -37,18 +40,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 							</svg>
 						</span>
+						<!-- Settings → General se Site Title (PayFlow) print karta hai. -->
 						<span class="site-title"><?php bloginfo( 'name' ); ?></span>
 					</a>
 				<?php endif; ?>
 			</div>
 
+			<!-- class="menu-toggle" — Sirf mobile/tablet (< 960px) par dikhta hai (>= 960px par CSS isko display: none kar deti hai). -->
 			<button
 				type="button"
 				class="menu-toggle"
-				aria-controls="primary-navigation" <?php /* Ye batata hai ki button kis element ko control karta hai. Neeche navigation ka ID hai: */ ?>
+				aria-controls="primary-navigation" <?php /* Ye batata hai ki button neeche wale navigation (#primary-navigation) ko control karta hai. */ ?>
 				aria-expanded="false"
 				aria-label="<?php esc_attr_e( 'Toggle navigation menu', 'payflow' ); ?>"
 			>
+				<!--
+					Ye three empty spans hamburger icon ki three horizontal lines banate hain.
+					Inka appearance CSS se control hota hai.
+				-->
 				<span class="menu-toggle__bars" aria-hidden="true">
 					<span></span>
 					<span></span>
@@ -58,8 +67,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</button>
 
 			<!--
-				Ye three empty spans hamburger icon ki three horizontal lines banate hain.
-				Inka appearance CSS se control hota hai.
+				id="primary-navigation" — Upar wale <button> ke aria-controls aur navigation.js se linked hai.
+				class="main-navigation" — Mobile par drawer (display: none / .is-open par display: block) aur desktop par inline nav banata hai.
 			-->
 			<nav
 				id="primary-navigation"
@@ -67,6 +76,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				aria-label="<?php esc_attr_e( 'Primary Navigation', 'payflow' ); ?>"
 			>
 				<?php
+				/* wp_nav_menu(...) — Database se menu nikal kar <ul><li><a> print karta hai. */
 				wp_nav_menu(
 					array(
 						'theme_location' => 'primary',

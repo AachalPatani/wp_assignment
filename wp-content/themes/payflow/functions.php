@@ -20,7 +20,6 @@ if ( ! function_exists( 'payflow_setup' ) ) {
 	function payflow_setup() {
 		load_theme_textdomain( 'payflow', get_template_directory() . '/languages' );
 
-		add_theme_support( 'automatic-feed-links' );
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
 
@@ -106,7 +105,7 @@ function payflow_enqueue_assets() {
 	$nav_js_ver   = file_exists( $nav_js_path ) ? (string) filemtime( $nav_js_path ) : PAYFLOW_VERSION;
 
 	wp_enqueue_style(
-		'payflow-style',
+		'payflow-style', //Unique stylesheet handle - Handle ek unique internal naam hai jiske through WordPress is stylesheet ko identify karta hai.
 		get_stylesheet_uri(),
 		array(),
 		PAYFLOW_VERSION
@@ -139,9 +138,10 @@ add_action( 'wp_enqueue_scripts', 'payflow_enqueue_assets' );
  * @return string[]
  */
 function payflow_body_classes( $classes ) {
-	if ( is_front_page() ) {
-		$classes[] = 'payflow-front-page';
+	if ( is_front_page() ) {  // [Predefined WP Function] Front page check
+		$classes[] = 'payflow-front-page'; // <body> par extra CSS class add
 	}
 	return $classes;
 }
 add_filter( 'body_class', 'payflow_body_classes' );
+// [Filter Hook] header.php ke body_class() me hook hota hai

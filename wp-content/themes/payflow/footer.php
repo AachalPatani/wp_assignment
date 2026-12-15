@@ -10,7 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $payflow_current_year = function_exists( 'wp_date' ) ? wp_date( 'Y' ) : gmdate( 'Y' );
+//wp_date( 'Y' ) [Predefined WP Function] → WordPress timezone ke hisaab se dynamic current year (2026) nikalta hai (har saal auto update hota hai).
 $payflow_site_desc    = get_bloginfo( 'description', 'display' );
+//Settings → General → Tagline se site description lata hai.
 ?>
 
 	<footer id="colophon" class="site-footer" role="contentinfo">
@@ -45,6 +47,7 @@ $payflow_site_desc    = get_bloginfo( 'description', 'display' );
 				<?php endif; ?>
 
 				<?php if ( has_nav_menu( 'footer' ) ) : ?>
+					<!-- Check karta hai ki theme_mods_payflow me 'footer' slot par koi menu assigned hai ya nahi (10 = Footer Menu). -->
 					<nav class="footer-navigation" aria-label="<?php esc_attr_e( 'Footer Menu', 'payflow' ); ?>">
 						<h2 class="footer-widget__title"><?php esc_html_e( 'Quick Links', 'payflow' ); ?></h2>
 						<?php
