@@ -130,18 +130,3 @@ function payflow_enqueue_assets() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'payflow_enqueue_assets' );
-
-/**
- * Adds custom classes to the array of body classes.
- *
- * @param string[] $classes Classes for the body element.
- * @return string[]
- */
-function payflow_body_classes( $classes ) {
-	if ( is_front_page() ) {  // [Predefined WP Function] Front page check
-		$classes[] = 'payflow-front-page'; // <body> par extra CSS class add
-	}
-	return $classes;
-}
-add_filter( 'body_class', 'payflow_body_classes' );
-// [Filter Hook] header.php ke body_class() me hook hota hai

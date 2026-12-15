@@ -58,7 +58,7 @@ WordPress Request (e.g. http://localhost/aachal/Task%201/)
 | File | Purpose / What It Does |
 |---|---|
 | `wp-content/themes/payflow/style.css` | WordPress theme header metadata (`Theme Name: PayFlow`, `Text Domain: payflow`, version, requirements) required for WordPress to recognize and install the theme. |
-| `wp-content/themes/payflow/functions.php` | Core theme setup (`payflow_setup` on `after_setup_theme`), footer widget registration (`payflow_widgets_init` on `widgets_init`), stylesheet & script enqueuing (`payflow_enqueue_assets` on `wp_enqueue_scripts`), and `payflow_body_classes()`. |
+| `wp-content/themes/payflow/functions.php` | Core theme setup (`payflow_setup` on `after_setup_theme`), footer widget registration (`payflow_widgets_init` on `widgets_init`), and stylesheet & script enqueuing (`payflow_enqueue_assets` on `wp_enqueue_scripts`). |
 | `wp-content/themes/payflow/header.php` | Outputs HTML5 `<head>`, `wp_head()`, `wp_body_open()`, skip-to-content link, sticky `.site-header` with custom logo or SVG brand mark + site title, mobile `.menu-toggle` button, and `<nav id="primary-navigation">` rendering the `primary` menu. |
 | `wp-content/themes/payflow/footer.php` | Outputs `.site-footer` with brand/tagline column, `footer-1` and `footer-2` widget areas (`dynamic_sidebar()`), `footer` nav menu (`wp_nav_menu()`), dynamic copyright year (`wp_date( 'Y' )`), and `wp_footer()`. |
 | `wp-content/themes/payflow/front-page.php` | Static front page template used when **Home** is set as the front page; runs the main loop and `the_content()` with full-width/wide block alignment support. |
