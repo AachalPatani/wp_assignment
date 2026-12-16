@@ -14,45 +14,32 @@ function initAccordion( root ) {
 	triggers.forEach( ( trigger ) => {
 		trigger.addEventListener( 'click', () => {
 			const item = trigger.closest( '.devtask-accordion__item' );
-			const panelId = trigger.getAttribute( 'aria-controls' );
-			const panel = panelId
-				? document.getElementById( panelId )
+			const panel = item
+				? item.querySelector( '.devtask-accordion__panel' )
 				: null;
 			if ( ! item || ! panel ) {
 				return;
 			}
 
-			const willOpen =
-				trigger.getAttribute( 'aria-expanded' ) !== 'true';
+			const willOpen = ! item.classList.contains( 'is-open' );
 
 			if ( willOpen ) {
-				triggers.forEach( ( otherTrigger ) => {
-					if ( otherTrigger === trigger ) {
-						return;
-					}
-					const otherItem = otherTrigger.closest(
-						'.devtask-accordion__item'
-					);
-					const otherId =
-						otherTrigger.getAttribute( 'aria-controls' );
-					const otherPanel = otherId
-						? document.getElementById( otherId )
-						: null;
-
-					otherTrigger.setAttribute( 'aria-expanded', 'false' );
-					if ( otherItem ) {
+				root.querySelectorAll( '.devtask-accordion__item' ).forEach(
+					( otherItem ) => {
+						if ( otherItem === item ) {
+							return;
+						}
+						const otherPanel = otherItem.querySelector(
+							'.devtask-accordion__panel'
+						);
 						otherItem.classList.remove( 'is-open' );
+						if ( otherPanel ) {
+							otherPanel.hidden = true;
+						}
 					}
-					if ( otherPanel ) {
-						otherPanel.hidden = true;
-					}
-				} );
+				);
 			}
 
-			trigger.setAttribute(
-				'aria-expanded',
-				willOpen ? 'true' : 'false'
-			);
 			item.classList.toggle( 'is-open', willOpen );
 			panel.hidden = ! willOpen;
 		} );

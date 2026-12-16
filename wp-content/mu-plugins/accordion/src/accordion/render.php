@@ -43,8 +43,7 @@ if ( empty( $items ) ) {
 	return;
 }
 
-$open_first   = ! isset( $attributes['openFirst'] ) || ! empty( $attributes['openFirst'] );
-$accordion_id = wp_unique_prefixed_id( 'devtask-accordion-' );
+$open_first = ! isset( $attributes['openFirst'] ) || ! empty( $attributes['openFirst'] );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
@@ -54,32 +53,16 @@ $wrapper_attributes = get_block_wrapper_attributes(
 ?>
 <div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php foreach ( $items as $index => $item ) : ?>
-		<?php
-		$is_open    = ( 0 === $index && $open_first );
-		$trigger_id = $accordion_id . '-trigger-' . ( $index + 1 );
-		$panel_id   = $accordion_id . '-panel-' . ( $index + 1 );
-		?>
+		<?php $is_open = ( 0 === $index && $open_first ); ?>
 		<div class="devtask-accordion__item<?php echo $is_open ? ' is-open' : ''; ?>">
 			<h3 class="devtask-accordion__heading">
-				<button
-					type="button"
-					id="<?php echo esc_attr( $trigger_id ); ?>"
-					class="devtask-accordion__trigger"
-					aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>"
-					aria-controls="<?php echo esc_attr( $panel_id ); ?>"
-				>
+				<button type="button" class="devtask-accordion__trigger">
 					<span class="devtask-accordion__title"><?php echo esc_html( $item['title'] ); ?></span>
-					<span class="devtask-accordion__icon" aria-hidden="true"></span>
+					<span class="devtask-accordion__icon"></span>
 				</button>
 			</h3>
 
-			<div
-				id="<?php echo esc_attr( $panel_id ); ?>"
-				class="devtask-accordion__panel"
-				role="region"
-				aria-labelledby="<?php echo esc_attr( $trigger_id ); ?>"
-				<?php echo $is_open ? '' : 'hidden'; ?>
-			>
+			<div class="devtask-accordion__panel" <?php echo $is_open ? '' : 'hidden'; ?>>
 				<div class="devtask-accordion__body">
 					<?php echo wp_kses_post( $item['content'] ); ?>
 				</div>

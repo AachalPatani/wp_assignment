@@ -91,7 +91,7 @@
 		}
 	}
 
-	.devtask-accordion__trigger[aria-expanded="true"] .devtask-accordion__icon::after {
+	.devtask-accordion__item.is-open .devtask-accordion__icon::after {
 		opacity: 0;
 		transform: translate(-50%, -50%) rotate(0deg);
 	}
