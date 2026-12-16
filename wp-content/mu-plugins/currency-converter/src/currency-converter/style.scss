@@ -4,13 +4,14 @@
  */
 
 .devtask-cc {
-	max-width: 520px;
+	max-width: 600px;
 	margin: 1rem auto;
 	padding: clamp(16px, 3vw, 24px);
 	color: #1e1e1e;
 	background: #fff;
-	border: 1px solid #ccd0d4;
-	border-radius: 8px;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
 }
 
 .devtask-cc__title {
