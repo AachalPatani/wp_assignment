@@ -7,7 +7,6 @@ function initAccordion( root ) {
 	}
 	root.dataset.initialized = 'true';
 
-	const allowMultiple = root.dataset.allowMultiple === 'true';
 	const triggers = Array.from(
 		root.querySelectorAll( '.devtask-accordion__trigger' )
 	);
@@ -26,7 +25,7 @@ function initAccordion( root ) {
 			const willOpen =
 				trigger.getAttribute( 'aria-expanded' ) !== 'true';
 
-			if ( willOpen && ! allowMultiple ) {
+			if ( willOpen ) {
 				triggers.forEach( ( otherTrigger ) => {
 					if ( otherTrigger === trigger ) {
 						return;

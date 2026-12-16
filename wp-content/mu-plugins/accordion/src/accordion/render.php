@@ -43,14 +43,12 @@ if ( empty( $items ) ) {
 	return;
 }
 
-$allow_multiple = ! empty( $attributes['allowMultiple'] );
-$open_first     = ! isset( $attributes['openFirst'] ) || ! empty( $attributes['openFirst'] );
-$accordion_id   = wp_unique_prefixed_id( 'devtask-accordion-' );
+$open_first   = ! isset( $attributes['openFirst'] ) || ! empty( $attributes['openFirst'] );
+$accordion_id = wp_unique_prefixed_id( 'devtask-accordion-' );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
-		'class'               => 'devtask-accordion',
-		'data-allow-multiple' => $allow_multiple ? 'true' : 'false',
+		'class' => 'devtask-accordion',
 	)
 );
 ?>

@@ -10,7 +10,7 @@ import './editor.scss';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps();
-	const { items = [], allowMultiple = false, openFirst = true } = attributes;
+	const { items = [], openFirst = true } = attributes;
 
 	const addItem = () => {
 		setAttributes( {
@@ -35,13 +35,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Accordion Settings', 'accordion' ) }>
-					<ToggleControl
-						label={ __( 'Allow multiple items open', 'accordion' ) }
-						checked={ allowMultiple }
-						onChange={ ( value ) =>
-							setAttributes( { allowMultiple: value } )
-						}
-					/>
 					<ToggleControl
 						label={ __(
 							'Open first item by default',

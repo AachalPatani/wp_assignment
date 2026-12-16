@@ -16,10 +16,6 @@
 			"type": "array",
 			"default": []
 		},
-		"allowMultiple": {
-			"type": "boolean",
-			"default": false
-		},
 		"openFirst": {
 			"type": "boolean",
 			"default": true
