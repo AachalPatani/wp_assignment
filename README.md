@@ -26,7 +26,7 @@ A custom classic WordPress theme (**PayFlow**) built completely from scratch (no
 | Installs & activates without errors or PHP warnings (`WP_DEBUG` on) | Strict `ABSPATH` guards, `esc_html()` / `esc_attr()` / `esc_url()` escaping, proper theme hooks, and verified with `WP_DEBUG`, `WP_DEBUG_LOG`, and `php -l` with zero warnings or errors. |
 | Header with logo or site title & Primary Menu editable from **Appearance > Menus**, responsive mobile menu, and dropdown | `header.php` renders `the_custom_logo()` (or SVG mark + `bloginfo( 'name' )`), a mobile `.menu-toggle` button, and `wp_nav_menu( 'primary' )` using WordPress's built-in `.menu-item-has-children` & `.sub-menu` markup. |
 | Footer with widget area or menu and dynamic copyright year | `footer.php` renders two widget areas (`footer-1`, `footer-2` editable from **Appearance > Widgets**), the `footer` nav menu (`Appearance > Menus`), and `&copy; {year} {site name}` powered by `wp_date( 'Y' )`. |
-| Home page set as front page with Hero + FAQ, Accordion, Currency Converter, and Carousel blocks | Published **Home** page (`page_on_front`, `show_on_front = 'page'`) rendered via `front-page.php` containing the Hero section, `devtask/carousel`, `devtask/currency-converter`, `core/accordion`, and `devtask/faq`. |
+| Home page set as front page with Hero + FAQ, Accordion, Currency Converter, and Carousel blocks | Published **Home** page (`page_on_front`, `show_on_front = 'page'`) rendered via `front-page.php` containing the Hero section, `devtask/carousel`, `devtask/currency-converter`, `devtask/accordion`, and `devtask/faq`. |
 | Responsive on mobile, tablet, and desktop; scripts and styles enqueued properly | Mobile-first responsive rules in `assets/css/main.css` across `< 640px`, `>= 640px`, `>= 768px`, and `>= 960px` breakpoints; `style.css`, `main.css`, and `navigation.js` enqueued via `wp_enqueue_scripts`. |
 
 ---
@@ -37,6 +37,7 @@ A custom classic WordPress theme (**PayFlow**) built completely from scratch (no
 WordPress Request (e.g. http://localhost/aachal/Task%201/)
   ├─ wp-content/mu-plugins/
   │    ├─ devtask-faq-loader.php                -> registers devtask/faq
+  │    ├─ devtask-accordion-loader.php          -> registers devtask/accordion
   │    ├─ devtask-carousel-loader.php           -> registers devtask/carousel
   │    └─ devtask-currency-converter-loader.php -> registers devtask/currency-converter
   │
@@ -44,7 +45,7 @@ WordPress Request (e.g. http://localhost/aachal/Task%201/)
        ├─ functions.php   -> theme supports, menus, footer sidebars, asset enqueuing
        ├─ front-page.php  -> renders static front page ("Home", ID 129)
        │    ├─ get_header() -> header.php (logo/title, hamburger toggle, Primary Menu + dropdown)
-       │    ├─ the_content() -> Hero + devtask/carousel + devtask/currency-converter + core/accordion + devtask/faq
+       │    ├─ the_content() -> Hero + devtask/carousel + devtask/currency-converter + devtask/accordion + devtask/faq
        │    └─ get_footer() -> footer.php (brand, footer-1 & footer-2 widgets, Footer Menu, wp_date('Y'))
        └─ Other templates -> page.php, single.php, index.php, 404.php
 ```
@@ -66,8 +67,8 @@ WordPress Request (e.g. http://localhost/aachal/Task%201/)
 | `wp-content/themes/payflow/single.php` | Single blog post template (renders title, publish date, author, featured image, content, and next/previous post links). |
 | `wp-content/themes/payflow/index.php` | Fallback template for blog home, archives, and search results, including a clean "Nothing Found" state. |
 | `wp-content/themes/payflow/404.php` | Custom 404 Not Found error page with a button linking back to the Home page. |
-| `wp-content/themes/payflow/assets/css/main.css` | Main responsive stylesheet: CSS custom properties, sticky header, mobile drawer (`< 960px`), desktop hover/focus/click dropdowns (`>= 960px`), Hero stats/buttons, `core/accordion` styling, Currency Converter card integration, and responsive footer grid. |
-| `wp-content/themes/payflow/assets/css/editor.css` | Editor stylesheet loaded via `add_editor_style( 'assets/css/editor.css' )` so Gutenberg block typography and accordion styling match the frontend. |
+| `wp-content/themes/payflow/assets/css/main.css` | Main responsive stylesheet: CSS custom properties, sticky header, mobile drawer (`< 960px`), desktop hover/focus dropdowns (`>= 960px`), Hero stats/buttons, Currency Converter card polish, and responsive footer grid. |
+| `wp-content/themes/payflow/assets/css/editor.css` | Editor stylesheet loaded via `add_editor_style( 'assets/css/editor.css' )` so Gutenberg block typography matches the frontend. |
 | `wp-content/themes/payflow/assets/js/navigation.js` | Dependency-free vanilla JavaScript (`defer`) controlling the mobile hamburger menu drawer, outside-click & `Escape` key closing, anchor-link drawer closing on mobile, and resize cleanup across `960px`. |
 | `wp-content/themes/payflow/assets/images/slide-instant-transfers.svg` | Vector illustration for Carousel slide 1 (*Instant Global Transfers*). |
 | `wp-content/themes/payflow/assets/images/slide-transparent-fees.svg` | Vector illustration for Carousel slide 2 (*Transparent Pricing*). |
@@ -81,6 +82,7 @@ WordPress automatically loads top-level loader files from `wp-content/mu-plugins
 | Loader & Folder | Block Name | Purpose & Documentation |
 |---|---|---|
 | `devtask-faq-loader.php` → `faq/` | `devtask/faq` | Accessible FAQ accordion block using native `<details>` / `<summary>` markup with server-side PHP rendering. See [wp-content/mu-plugins/faq/README.md](wp-content/mu-plugins/faq/README.md). |
+| `devtask-accordion-loader.php` → `accordion/` | `devtask/accordion` | Simple collapsible accordion block with server-side PHP rendering (`render.php`), vanilla JS toggle (`view.js`), and `allowMultiple` / `openFirst` settings. |
 | `devtask-carousel-loader.php` → `carousel/` | `devtask/carousel` | Responsive multi-slide carousel with Media Library images, arrows, dots, swipe support, autoplay pause rules, and vanilla JS frontend. See [wp-content/mu-plugins/carousel/README.md](wp-content/mu-plugins/carousel/README.md). |
 | `devtask-currency-converter-loader.php` → `currency-converter/` | `devtask/currency-converter` | International money transfer calculator with TypeScript initial UI and PHP SSR conversion via Frankfurter live exchange rates API. See [wp-content/mu-plugins/currency-converter/README.md](wp-content/mu-plugins/currency-converter/README.md). |
 
@@ -88,7 +90,7 @@ WordPress automatically loads top-level loader files from `wp-content/mu-plugins
 
 | File | Purpose |
 |---|---|
-| `package.json` / `package-lock.json` | Node scripts (`build`, `start`, `lint:js`, `lint:css`, `test:unit`, `typecheck`) using `@wordpress/scripts` to compile and test the `faq`, `carousel`, and `currency-converter` blocks. |
+| `package.json` / `package-lock.json` | Node scripts (`build`, `start`, `lint:js`, `lint:css`, `test:unit`, `typecheck`) using `@wordpress/scripts` to compile and test the `faq`, `accordion`, `carousel`, and `currency-converter` blocks. |
 | `tsconfig.json` | TypeScript compiler configuration for `currency-converter`. |
 | `jest.config.js` | Jest test runner configuration for block unit tests. |
 | `wp-config.php` | Local WordPress database and debug configuration (`WP_DEBUG`). |
@@ -131,7 +133,7 @@ The **Home** page (`front-page.php`, set via **Settings → Reading → Your hom
 1. **Hero Section (`#hero`)**: Trust badge, main `<h1>` headline, intro copy, two CTA buttons (`Calculate Transfer` and `Explore Features`), and a 3-column stats strip (`80+ Supported Countries`, `< 30 sec Instant Payout Rails`, `0% Hidden FX Markup`).
 2. **Carousel Block (`#carousel` — `devtask/carousel`)**: 4 sample slides (*Instant Global Transfers*, *Transparent Pricing*, *Bank-Grade Security*, *Live Market Rates*) with custom theme SVGs, arrows, dots, autoplay, and responsive visible slide counts (`3` desktop / `2` tablet / `1` mobile).
 3. **Currency Converter Block (`#converter` — `devtask/currency-converter`)**: Live international currency converter (`USD` → `INR` default) with TypeScript initial render and PHP SSR conversion.
-4. **Accordion Block (`#accordion` — `core/accordion`)**: 3 collapsible `core/accordion-item` sections (*1. Lock In Your Live Exchange Rate*, *2. Fund Securely via Bank or Card*, *3. Track Real-Time Local Settlement*) using WordPress Interactivity API.
+4. **Accordion Block (`#accordion` — `devtask/accordion`)**: 3 collapsible accordion items (*1. Lock In Your Live Exchange Rate*, *2. Fund Securely via Bank or Card*, *3. Track Real-Time Local Settlement*) with `openFirst: true`, `allowMultiple: false`, PHP rendering, and vanilla JS toggle.
 5. **FAQ Block (`#faq` — `devtask/faq`)**: 4 expandable sample Q&A items rendered via native `<details>` / `<summary>` elements.
 
 ---

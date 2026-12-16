@@ -1,0 +1,37 @@
+/**
+ * Editor-only styles for the devtask/accordion block.
+ */
+
+.wp-block-devtask-accordion {
+
+	.devtask-accordion__empty {
+		margin: 0 0 12px;
+		color: #475569;
+	}
+
+	.devtask-accordion__editor-item {
+		padding: 14px;
+		border: 1px solid #cbd5e1;
+		border-radius: 8px;
+		background: #fff;
+	}
+
+	.devtask-accordion__editor-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 4px;
+		margin-bottom: 8px;
+	}
+
+	.devtask-accordion__editor-item .block-editor-plain-text {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 8px 10px;
+		margin-bottom: 8px;
+		border: 1px solid #cbd5e1;
+		border-radius: 6px;
+		font-weight: 700;
+		color: #0f172a;
+		background: #fff;
+	}
+}

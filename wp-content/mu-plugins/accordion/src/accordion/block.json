@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "devtask/accordion",
+	"version": "0.1.0",
+	"title": "DevTask Accordion",
+	"category": "widgets",
+	"icon": "list-view",
+	"description": "Display collapsible accordion sections with headings and rich content.",
+	"example": {},
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"items": {
+			"type": "array",
+			"default": []
+		},
+		"allowMultiple": {
+			"type": "boolean",
+			"default": false
+		},
+		"openFirst": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"textdomain": "accordion",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

@@ -1,0 +1,127 @@
+/**
+ * Styles for the devtask/accordion block (frontend and editor).
+ */
+
+.wp-block-devtask-accordion {
+	--devtask-acc-accent: #2563eb;
+	--devtask-acc-border: #e2e8f0;
+	--devtask-acc-border-strong: #cbd5e1;
+	--devtask-acc-surface: #fff;
+	--devtask-acc-hover: #f8fafc;
+
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 100%;
+
+	.devtask-accordion__item {
+		border: 1px solid var(--devtask-acc-border);
+		border-radius: 12px;
+		background-color: var(--devtask-acc-surface);
+		box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+		overflow: hidden;
+		transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+		&:hover {
+			border-color: var(--devtask-acc-border-strong);
+		}
+
+		&.is-open {
+			border-color: var(--devtask-acc-border-strong);
+			box-shadow: inset 4px 0 0 var(--devtask-acc-accent), 0 8px 24px rgba(15, 23, 42, 0.08);
+		}
+	}
+
+	.devtask-accordion__heading {
+		margin: 0;
+	}
+
+	.devtask-accordion__trigger {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: clamp(16px, 2.6vw, 22px);
+		border: 0;
+		background: transparent;
+		color: #0f172a;
+		font-family: inherit;
+		font-size: clamp(1rem, 2.2vw, 1.125rem);
+		font-weight: 700;
+		line-height: 1.4;
+		text-align: left;
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+
+		&:hover {
+			background-color: var(--devtask-acc-hover);
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--devtask-acc-accent);
+			outline-offset: -3px;
+		}
+	}
+
+	.devtask-accordion__icon {
+		position: relative;
+		width: 28px;
+		height: 28px;
+		border-radius: 999px;
+		background-color: #eff6ff;
+		color: var(--devtask-acc-accent);
+		flex-shrink: 0;
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 12px;
+			height: 2px;
+			background-color: currentcolor;
+			transform: translate(-50%, -50%);
+			transition: transform 0.2s ease, opacity 0.2s ease;
+		}
+
+		&::after {
+			transform: translate(-50%, -50%) rotate(90deg);
+		}
+	}
+
+	.devtask-accordion__trigger[aria-expanded="true"] .devtask-accordion__icon::after {
+		opacity: 0;
+		transform: translate(-50%, -50%) rotate(0deg);
+	}
+
+	.devtask-accordion__panel[hidden] {
+		display: none;
+	}
+
+	.devtask-accordion__body {
+		padding: clamp(14px, 2.4vw, 20px) clamp(16px, 2.6vw, 22px);
+		border-top: 1px solid var(--devtask-acc-border);
+		color: #475569;
+		line-height: 1.7;
+
+		> :first-child {
+			margin-top: 0;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.devtask-accordion__item,
+		.devtask-accordion__trigger,
+		.devtask-accordion__icon::before,
+		.devtask-accordion__icon::after {
+			transition: none;
+		}
+	}
+}
