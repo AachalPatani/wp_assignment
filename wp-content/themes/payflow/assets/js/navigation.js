@@ -18,12 +18,11 @@
 	}
 
 	function setMobileMenuOpen( isOpen ) {
-		toggleButton.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
-		nav.classList.toggle( 'is-open', isOpen );
+		nav.style.display = isOpen ? 'block' : 'none';
 	}
 
 	toggleButton.addEventListener( 'click', () => {
-		const isCurrentlyOpen = toggleButton.getAttribute( 'aria-expanded' ) === 'true';
+		const isCurrentlyOpen = nav.style.display === 'block';
 		setMobileMenuOpen( ! isCurrentlyOpen );
 	} );
 
@@ -45,13 +44,11 @@
 		}
 	} );
 
-
-	// Reset mobile drawer state when resizing to desktop.
-
+	// Clear inline display style when resizing to desktop so CSS handles layout.
 	/**window.innerWidth JavaScript ke built-in window object ki ek property hai jo abhi tumhari browser window (viewport) ki current width pixels (px) me batati hai. */
 	window.addEventListener( 'resize', () => {
-		if ( window.innerWidth >= DESKTOP_BREAKPOINT && nav.classList.contains( 'is-open' ) ) {
-			setMobileMenuOpen( false );
+		if ( window.innerWidth >= DESKTOP_BREAKPOINT ) {
+			nav.style.display = '';
 		}
 	} );
 }() );

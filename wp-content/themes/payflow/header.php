@@ -51,7 +51,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 				type="button"
 				class="menu-toggle"
 				aria-controls="primary-navigation" <?php /* Ye batata hai ki button neeche wale navigation (#primary-navigation) ko control karta hai. */ ?>
-				aria-expanded="false"
 				aria-label="<?php esc_attr_e( 'Toggle navigation menu', 'payflow' ); ?>"
 			>
 				<!--
@@ -68,7 +67,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 			<!--
 				id="primary-navigation" — Upar wale <button> ke aria-controls aur navigation.js se linked hai.
-				class="main-navigation" — Mobile par drawer (display: none / .is-open par display: block) aur desktop par inline nav banata hai.
+				class="main-navigation" — Mobile par drawer (display: none / JS style.display se show-hide) aur desktop par inline nav banata hai.
 			-->
 			<nav
 				id="primary-navigation"

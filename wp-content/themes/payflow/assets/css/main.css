@@ -239,19 +239,6 @@ a:hover {
 	height: 2px;
 	background-color: currentColor;
 	border-radius: 2px;
-	transition: transform 0.22s ease, opacity 0.2s ease;
-}
-
-.menu-toggle[aria-expanded="true"] .menu-toggle__bars span:nth-child(1) {
-	transform: translateY(5.5px) rotate(45deg);
-}
-
-.menu-toggle[aria-expanded="true"] .menu-toggle__bars span:nth-child(2) {
-	opacity: 0;
-}
-
-.menu-toggle[aria-expanded="true"] .menu-toggle__bars span:nth-child(3) {
-	transform: translateY(-5.5px) rotate(-45deg);
 }
 
 /* Mobile Navigation Drawer (default < 960px) */
@@ -268,10 +255,6 @@ a:hover {
 	max-height: calc(100vh - var(--pf-header-height));
 	overflow-y: auto;
 	z-index: 999;
-}
-
-.main-navigation.is-open {
-	display: block;
 }
 
 .primary-menu,
