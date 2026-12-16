@@ -17,9 +17,8 @@ get_header();
 	while ( have_posts() ) :// [Predefined WP Function] Global $wp_query check karta hai ki Home page (ID 129) mila ya nahi
 		the_post(); // [Predefined WP Function] Current post data set karta hai + 'the_post' [Action Hook] fire karta hai
 		?>
-		<article id="post-<?php the_ID(); ?>" <?php post_class( 'front-page-content' ); ?>>
+		<article id="post-<?php the_ID(); ?>">
 		<!-- the_ID(): [Predefined WP Function] ID 129 print karta hai -->
-			<!-- post_class(): [Predefined WP Function] + 'post_class' [Filter Hook] CSS classes print karta hai -->	
 		<div class="entry-content">
 				<?php the_content(); ?>
 			</div>
