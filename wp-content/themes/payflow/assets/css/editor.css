@@ -8,34 +8,3 @@ body.editor-styles-wrapper {
 	line-height: 1.65;
 }
 
-.editor-styles-wrapper .wp-block-accordion {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.editor-styles-wrapper .wp-block-accordion-item {
-	border: 1px solid #e2e8f0;
-	border-radius: 12px;
-	background-color: #ffffff;
-	overflow: hidden;
-}
-
-.editor-styles-wrapper .wp-block-accordion-heading__toggle {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	padding: 18px 22px;
-	border: 0;
-	background: transparent;
-	font-weight: 700;
-	text-align: left;
-}
-
-.editor-styles-wrapper .wp-block-accordion-panel {
-	padding: 0 22px 18px;
-	border-top: 1px solid #e2e8f0;
-	color: #475569;
-}
