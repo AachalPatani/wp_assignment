@@ -85,6 +85,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						'depth'          => 3,
 					)
 				);
+				/**WordPress DB (wp_terms / wp_term_taxonomy / wp_posts nav_menu_item / theme_mods_payflow) se 'primary' slot me assigned menu fetch karta hai aur <ul id="primary-menu" class="primary-menu"><li><a>...</a></li></ul> (up to 3 levels nested submenus) render karta hai */
 				?>
 			</nav>
 		</div>

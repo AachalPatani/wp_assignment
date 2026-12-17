@@ -70,10 +70,7 @@ WordPress Request (e.g. http://localhost/aachal/Task%201/)
 | `wp-content/themes/payflow/assets/css/main.css` | Main responsive stylesheet: CSS custom properties, sticky header, mobile drawer (`< 960px`), desktop hover/focus dropdowns (`>= 960px`), Hero stats/buttons, Currency Converter card polish, and responsive footer grid. |
 | `wp-content/themes/payflow/assets/css/editor.css` | Editor stylesheet loaded via `add_editor_style( 'assets/css/editor.css' )` so Gutenberg block typography matches the frontend. |
 | `wp-content/themes/payflow/assets/js/navigation.js` | Dependency-free vanilla JavaScript (`defer`) controlling the mobile hamburger menu drawer, outside-click & `Escape` key closing, anchor-link drawer closing on mobile, and resize cleanup across `960px`. |
-| `wp-content/themes/payflow/assets/images/slide-instant-transfers.svg` | Vector illustration for Carousel slide 1 (*Instant Global Transfers*). |
-| `wp-content/themes/payflow/assets/images/slide-transparent-fees.svg` | Vector illustration for Carousel slide 2 (*Transparent Pricing*). |
-| `wp-content/themes/payflow/assets/images/slide-bank-security.svg` | Vector illustration for Carousel slide 3 (*Bank-Grade Security*). |
-| `wp-content/themes/payflow/assets/images/slide-live-rates.svg` | Vector illustration for Carousel slide 4 (*Live Market Rates*). |
+
 
 ### Earlier Assignment Custom Blocks (`wp-content/mu-plugins/`)
 
@@ -144,8 +141,7 @@ The **Home** page (`front-page.php`, set via **Settings → Reading → Your hom
   - `payflow-style` (`get_stylesheet_uri()`)
   - `payflow-main` (`assets/css/main.css`, versioned with `filemtime()`)
   - `payflow-navigation` (`assets/js/navigation.js`, loaded in footer with `strategy => 'defer'` and `filemtime()` cache-busting)
-- **Editor Styles**: `assets/css/editor.css` loaded via `add_editor_style()`.
-- **Block Assets**: Each MU-plugin block loads its compiled `build/` assets conditionally via `block.json` (`editorScript`, `editorStyle`, `style`, `viewScript`).
+
 
 ---
 
