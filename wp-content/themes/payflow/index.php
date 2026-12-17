@@ -71,19 +71,27 @@ get_header();
 				?>
 			</div>
 
-			<?php the_posts_pagination(); ?>
-			<!-- WordPress ka predefined function.
-			Iska kaam multiple pages ke posts ke liye pagination display karna hai.
-			Suppose:
-			- Total posts = 30
-			- Settings → Reading mein posts per page = 10 -->
+			<?php
+			the_posts_pagination();
+			/*
+			 * WordPress ka predefined function.
+			 * Iska kaam multiple pages ke posts ke liye pagination display karna hai.
+			 * Suppose:
+			 * - Total posts = 30
+			 * - Settings → Reading mein posts per page = 10
+			 */
+			?>
 		<?php else : ?>
 			<section class="no-results">
 				<h2><?php esc_html_e( 'Nothing Found', 'payflow' ); ?></h2>
 				<p><?php esc_html_e( 'It seems we cannot find what you are looking for.', 'payflow' ); ?></p>
-				<?php get_search_form(); ?>
-				<!-- WordPress ka predefined function.
-				Theme ka searchform.php available ho toh usko load karta hai, otherwise default search form output karta hai. -->
+				<?php
+				get_search_form();
+				/*
+				 * WordPress ka predefined function.
+				 * Theme ka searchform.php available ho toh usko load karta hai, otherwise default search form output karta hai.
+				 */
+				?>
 			</section>
 		<?php endif; ?>
 	</div>

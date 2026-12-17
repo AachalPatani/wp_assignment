@@ -19,9 +19,13 @@ get_header();
 			the_post();
 			?>
 
-			<!-- WordPress ne pehle hi About Us Page ki query prepare kar li hai.
-			have_posts() check karta hai ki current query mein Page available hai ya nahi.
-			the_post() us Page ko current post object set karta hai. -->
+			<?php
+			/*
+			 * WordPress ne pehle hi About Us Page ki query prepare kar li hai.
+			 * have_posts() check karta hai ki current query mein Page available hai ya nahi.
+			 * the_post() us Page ko current post object set karta hai.
+			 */
+			?>
 			<article id="post-<?php the_ID(); ?>" <?php post_class( 'page-article' ); ?>>
 				<header class="entry-header">
 					<?php the_title( '<h1 class="entry-title">', '</h1>' ); ?>

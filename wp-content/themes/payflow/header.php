@@ -22,10 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
-<!-- <div id="page" class="site"> — Poore page ka outer flex container open hota hai (yeh footer.php line 79 par close hota hai). -->
+<?php /* <div id="page" class="site"> — Poore page ka outer flex container open hota hai (yeh footer.php me close hota hai). */ ?>
 <div id="page" class="site">
 
-	<!-- Sticky top header start (navigation.js isi id="masthead" ko pakadta hai). -->
+	<?php /* Sticky top header start (navigation.js isi id="masthead" ko pakadta hai). */ ?>
 	<header id="masthead" class="site-header" role="banner">
 		<div class="site-header__inner">
 			<div class="site-branding">
@@ -40,23 +40,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 							</svg>
 						</span>
-						<!-- Settings → General se Site Title (PayFlow) print karta hai. -->
+						<?php /* Settings → General se Site Title (PayFlow) print karta hai. */ ?>
 						<span class="site-title"><?php bloginfo( 'name' ); ?></span>
 					</a>
 				<?php endif; ?>
 			</div>
 
-			<!-- class="menu-toggle" — Sirf mobile/tablet (< 960px) par dikhta hai (>= 960px par CSS isko display: none kar deti hai). -->
+			<?php /* class="menu-toggle" — Sirf mobile/tablet (< 960px) par dikhta hai (>= 960px par CSS isko display: none kar deti hai). */ ?>
 			<button
 				type="button"
 				class="menu-toggle"
 				aria-controls="primary-navigation" <?php /* Ye batata hai ki button neeche wale navigation (#primary-navigation) ko control karta hai. */ ?>
 				aria-label="<?php esc_attr_e( 'Toggle navigation menu', 'payflow' ); ?>"
 			>
-				<!--
-					Ye three empty spans hamburger icon ki three horizontal lines banate hain.
-					Inka appearance CSS se control hota hai.
-				-->
+				<?php /* Ye three empty spans hamburger icon ki three horizontal lines banate hain. Inka appearance CSS se control hota hai. */ ?>
 				<span class="menu-toggle__bars" aria-hidden="true">
 					<span></span>
 					<span></span>
@@ -65,10 +62,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<span class="menu-toggle__text"><?php esc_html_e( 'Menu', 'payflow' ); ?></span>
 			</button>
 
-			<!--
-				id="primary-navigation" — Upar wale <button> ke aria-controls aur navigation.js se linked hai.
-				class="main-navigation" — Mobile par drawer (display: none / JS style.display se show-hide) aur desktop par inline nav banata hai.
-			-->
+			<?php
+			/*
+			 * id="primary-navigation" — Upar wale <button> ke aria-controls aur navigation.js se linked hai.
+			 * class="main-navigation" — Mobile par drawer (display: none / JS style.display se show-hide) aur desktop par inline nav banata hai.
+			 */
+			?>
 			<nav
 				id="primary-navigation"
 				class="main-navigation"

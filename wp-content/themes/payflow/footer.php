@@ -47,7 +47,7 @@ $payflow_site_desc    = get_bloginfo( 'description', 'display' );
 				<?php endif; ?>
 
 				<?php if ( has_nav_menu( 'footer' ) ) : ?>
-					<!-- Check karta hai ki theme_mods_payflow me 'footer' slot par koi menu assigned hai ya nahi (10 = Footer Menu). -->
+					<?php /* Check karta hai ki theme_mods_payflow me 'footer' slot par koi menu assigned hai ya nahi (10 = Footer Menu). */ ?>
 					<nav class="footer-navigation" aria-label="<?php esc_attr_e( 'Footer Menu', 'payflow' ); ?>">
 						<h2 class="footer-widget__title"><?php esc_html_e( 'Quick Links', 'payflow' ); ?></h2>
 						<?php

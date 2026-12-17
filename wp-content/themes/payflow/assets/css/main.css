@@ -80,24 +80,6 @@ a:hover {
 	word-wrap: normal !important;
 }
 
-.skip-link:focus {
-	background-color: var(--pf-text);
-	color: #ffffff;
-	clip-path: none;
-	display: block;
-	font-size: 0.9375rem;
-	font-weight: 600;
-	height: auto;
-	left: 12px;
-	line-height: normal;
-	padding: 12px 18px;
-	text-decoration: none;
-	top: 12px;
-	width: auto;
-	z-index: 100000;
-	border-radius: 8px;
-}
-
 .site {
 	min-height: 100vh;
 	display: flex;
@@ -263,26 +245,22 @@ a:hover {
 	padding: 0;
 }
 
-.primary-menu > li,
-.primary-menu > ul > li {
+.primary-menu > li {
 	border-bottom: 1px solid var(--pf-border);
 }
 
-.primary-menu > li:last-child,
-.primary-menu > ul > li:last-child {
+.primary-menu > li:last-child {
 	border-bottom: 0;
 }
 
-.primary-menu .menu-item,
-.primary-menu .page_item {
+.primary-menu .menu-item {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 }
 
-.primary-menu .menu-item > a,
-.primary-menu .page_item > a {
+.primary-menu .menu-item > a {
 	flex: 1 1 auto;
 	display: inline-flex;
 	align-items: center;
@@ -295,9 +273,7 @@ a:hover {
 }
 
 .primary-menu .menu-item > a:hover,
-.primary-menu .page_item > a:hover,
-.primary-menu .current-menu-item > a,
-.primary-menu .current_page_item > a {
+.primary-menu .current-menu-item > a {
 	color: var(--pf-accent);
 }
 
@@ -338,27 +314,23 @@ a:hover {
 		overflow: visible;
 	}
 
-	.primary-menu,
-	.primary-menu > ul {
+	.primary-menu {
 		display: flex;
 		align-items: center;
 		gap: 6px;
 	}
 
-	.primary-menu > li,
-	.primary-menu > ul > li {
+	.primary-menu > li {
 		position: relative;
 		border-bottom: 0;
 	}
 
-	.primary-menu > .menu-item,
-	.primary-menu > ul > .page_item {
+	.primary-menu > .menu-item {
 		flex-wrap: nowrap;
 		gap: 2px;
 	}
 
-	.primary-menu > .menu-item > a,
-	.primary-menu > ul > .page_item > a {
+	.primary-menu > .menu-item > a {
 		padding: 10px 14px;
 		border-radius: 8px;
 		font-size: 0.95rem;
@@ -366,9 +338,7 @@ a:hover {
 	}
 
 	.primary-menu > .menu-item > a:hover,
-	.primary-menu > ul > .page_item > a:hover,
-	.primary-menu > .current-menu-item > a,
-	.primary-menu > ul > .current_page_item > a {
+	.primary-menu > .current-menu-item > a {
 		background-color: var(--pf-surface-alt);
 		color: var(--pf-accent);
 	}

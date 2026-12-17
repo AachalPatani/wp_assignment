@@ -18,8 +18,6 @@ if ( ! function_exists( 'payflow_setup' ) ) {
 	 * Sets up theme defaults and registers support for various WordPress features.
 	 */
 	function payflow_setup() {
-		load_theme_textdomain( 'payflow', get_template_directory() . '/languages' );
-
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
 
@@ -101,16 +99,9 @@ function payflow_enqueue_assets() {
 	$nav_js_ver   = file_exists( $nav_js_path ) ? (string) filemtime( $nav_js_path ) : PAYFLOW_VERSION;
 
 	wp_enqueue_style(
-		'payflow-style', //Unique stylesheet handle - Handle ek unique internal naam hai jiske through WordPress is stylesheet ko identify karta hai.
-		get_stylesheet_uri(),
-		array(),
-		PAYFLOW_VERSION
-	);
-
-	wp_enqueue_style(
 		'payflow-main',
 		get_template_directory_uri() . '/assets/css/main.css',
-		array( 'payflow-style' ),
+		array(),
 		$main_css_ver
 	);
 
