@@ -1,6 +1,6 @@
 /**
  * PayFlow responsive mobile menu toggle.
- * IIFE-Immediately Invoked Function Expression.js concept in which function when defined  immediately executes this is done to maintaine defer property in js enque.
+ * IIFE-Immediately Invoked Function Expression.js concept in which function when defined  immediately executes 
  */
 ( function () {
 	'use strict';
