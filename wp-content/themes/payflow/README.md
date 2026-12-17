@@ -127,7 +127,7 @@ WordPress automatically loads top-level loader files from `wp-content/mu-plugins
 
 The **Home** page (`front-page.php`, set via **Settings → Reading → Your homepage displays: A static page → Home**) contains five sections from top to bottom:
 
-1. **Hero Section (`#hero`)**: Trust badge, main `<h1>` headline, intro copy, two CTA buttons (`Calculate Transfer` and `Explore Features`), and a 3-column stats strip (`80+ Supported Countries`, `< 30 sec Instant Payout Rails`, `0% Hidden FX Markup`).
+1. **Hero Section (`#hero`)**: Trust badge, main `<h1>` headline, intro copy, two CTA buttons (`Calculate Transfer` and `Explore Features`)
 2. **Carousel Block (`#carousel` — `devtask/carousel`)**: 4 sample slides (*Instant Global Transfers*, *Transparent Pricing*, *Bank-Grade Security*, *Live Market Rates*) with custom theme SVGs, arrows, dots, autoplay, and responsive visible slide counts (`3` desktop / `2` tablet / `1` mobile).
 3. **Currency Converter Block (`#converter` — `devtask/currency-converter`)**: Live international currency converter (`USD` → `INR` default) with TypeScript initial render and PHP SSR conversion.
 4. **Accordion Block (`#accordion` — `devtask/accordion`)**: 3 collapsible accordion items (*1. Lock In Your Live Exchange Rate*, *2. Fund Securely via Bank or Card*, *3. Track Real-Time Local Settlement*) with `openFirst: true`, `allowMultiple: false`, PHP rendering, and vanilla JS toggle.
