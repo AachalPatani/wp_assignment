@@ -1,5 +1,26 @@
 /**
+ * Updates visual and ARIA state for a single accordion item.
+ *
+ * @param {HTMLElement} item   Accordion item element.
+ * @param {boolean}     isOpen Whether the item should be expanded.
+ */
+function setItemState( item, isOpen ) {
+	const trigger = item.querySelector( '.devtask-accordion__trigger' );
+	const panel = item.querySelector( '.devtask-accordion__panel' );
+
+	item.classList.toggle( 'is-open', isOpen );
+	if ( trigger ) {
+		trigger.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
+	}
+	if ( panel ) {
+		panel.hidden = ! isOpen;
+	}
+}
+
+/**
  * Frontend toggle behavior for the devtask/accordion block.
+ *
+ * @param {HTMLElement} root Accordion block wrapper element.
  */
 function initAccordion( root ) {
 	if ( root.dataset.initialized === 'true' ) {
@@ -23,25 +44,18 @@ function initAccordion( root ) {
 
 			const willOpen = ! item.classList.contains( 'is-open' );
 
+			//use when if current item is open close other items of same group
 			if ( willOpen ) {
 				root.querySelectorAll( '.devtask-accordion__item' ).forEach(
 					( otherItem ) => {
-						if ( otherItem === item ) {
-							return;
-						}
-						const otherPanel = otherItem.querySelector(
-							'.devtask-accordion__panel'
-						);
-						otherItem.classList.remove( 'is-open' );
-						if ( otherPanel ) {
-							otherPanel.hidden = true;
+						if ( otherItem !== item ) {
+							setItemState( otherItem, false );
 						}
 					}
 				);
 			}
 
-			item.classList.toggle( 'is-open', willOpen );
-			panel.hidden = ! willOpen;
+			setItemState( item, willOpen );
 		} );
 	} );
 }
