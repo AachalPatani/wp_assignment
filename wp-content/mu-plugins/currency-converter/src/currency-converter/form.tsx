@@ -64,7 +64,7 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	return (
 		<div className="devtask-cc">
 			<h3 className="devtask-cc__title">
-				Currency Converter — Rendered by TypeScript
+				Currency Converter 
 			</h3>
 			<form
 				id={ `${ idPrefix }-form` }

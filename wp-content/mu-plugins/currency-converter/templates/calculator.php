@@ -35,7 +35,7 @@ $devtask_cc_skip_keys = array(
 
 <div class="devtask-cc">
 	<h3 class="devtask-cc__title">
-		Currency Converter — Rendered by PHP
+		Currency Converter
 	</h3>
 
 	<form id="<?php echo esc_attr( $id_prefix ); ?>-form" class="devtask-cc__form" method="get" novalidate>
