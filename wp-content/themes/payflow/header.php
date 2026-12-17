@@ -15,17 +15,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php
-	/* WordPress hook jo <title>, functions.php me enqueued saari CSS (style.css, main.css), blocks ki CSS, aur WP Admin Bar assets <head> me inject karta hai. */
+	/* Output document title, enqueued css styles, block styles, and Admin Bar assets in <head>. */
 	wp_head();
 	?>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
-<?php /* <div id="page" class="site"> — Poore page ka outer flex container open hota hai (yeh footer.php me close hota hai). */ ?>
+<?php /* Outer page flex container; closed in footer.php. */ ?>
 <div id="page" class="site">
 
-	<?php /* Sticky top header start (navigation.js isi id="masthead" ko pakadta hai). */ ?>
+	<?php /* Sticky site header (targeted by navigation.js via #masthead). */ ?>
 	<header id="masthead" class="site-header" role="banner">
 		<div class="site-header__inner">
 			<div class="site-branding">
@@ -40,20 +40,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 							</svg>
 						</span>
-						<?php /* Settings → General se Site Title (PayFlow) print karta hai. */ ?>
+						<?php /* Output Site Title from Settings > General. */ ?>
 						<span class="site-title"><?php bloginfo( 'name' ); ?></span>
 					</a>
 				<?php endif; ?>
 			</div>
 
-			<?php /* class="menu-toggle" — Sirf mobile/tablet (< 960px) par dikhta hai (>= 960px par CSS isko display: none kar deti hai). */ ?>
+			<?php /* Mobile/tablet menu toggle button (< 960px). */ ?>
 			<button
 				type="button"
 				class="menu-toggle"
-				aria-controls="primary-navigation" <?php /* Ye batata hai ki button neeche wale navigation (#primary-navigation) ko control karta hai. */ ?>
+				aria-controls="primary-navigation"
 				aria-label="<?php esc_attr_e( 'Toggle navigation menu', 'payflow' ); ?>"
 			>
-				<?php /* Ye three empty spans hamburger icon ki three horizontal lines banate hain. Inka appearance CSS se control hota hai. */ ?>
+				<?php /* Hamburger icon bars styled via CSS. */ ?>
 				<span class="menu-toggle__bars" aria-hidden="true">
 					<span></span>
 					<span></span>
@@ -62,19 +62,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<span class="menu-toggle__text"><?php esc_html_e( 'Menu', 'payflow' ); ?></span>
 			</button>
 
-			<?php
-			/*
-			 * id="primary-navigation" — Upar wale <button> ke aria-controls aur navigation.js se linked hai.
-			 * class="main-navigation" — Mobile par drawer (display: none / JS style.display se show-hide) aur desktop par inline nav banata hai.
-			 */
-			?>
+			<?php /* Primary nav: mobile drawer (< 960px) and inline desktop bar (>= 960px). */ ?>
 			<nav
 				id="primary-navigation"
 				class="main-navigation"
 				aria-label="<?php esc_attr_e( 'Primary Navigation', 'payflow' ); ?>"
 			>
 				<?php
-				/* wp_nav_menu(...) — Database se menu nikal kar <ul><li><a> print karta hai. */
+				/* Render the 'primary' menu from the database (up to 3 levels deep). */
 				wp_nav_menu(
 					array(
 						'theme_location' => 'primary',
@@ -84,7 +79,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 						'depth'          => 3,
 					)
 				);
-				/**WordPress DB (wp_terms / wp_term_taxonomy / wp_posts nav_menu_item / theme_mods_payflow) se 'primary' slot me assigned menu fetch karta hai aur <ul id="primary-menu" class="primary-menu"><li><a>...</a></li></ul> (up to 3 levels nested submenus) render karta hai */
 				?>
 			</nav>
 		</div>

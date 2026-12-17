@@ -19,13 +19,7 @@ get_header();
 			the_post();
 			?>
 
-			<?php
-			/*
-			 * WordPress ne pehle hi About Us Page ki query prepare kar li hai.
-			 * have_posts() check karta hai ki current query mein Page available hai ya nahi.
-			 * the_post() us Page ko current post object set karta hai.
-			 */
-			?>
+			<?php /* Set up the queried page object before rendering its fields. */ ?>
 			<article id="post-<?php the_ID(); ?>" <?php post_class( 'page-article' ); ?>>
 				<header class="entry-header">
 					<?php the_title( '<h1 class="entry-title">', '</h1>' ); ?>
@@ -42,10 +36,7 @@ get_header();
 						)
 					);
 
-					/**WordPress mein <!--nextpage--> page-break tag use karke content divide kiya ja sakta hai.
-					 * wp_link_pages() ka overall kaam:
-					* Agar ek Page multiple parts mein divided hai, toh un parts ke beech navigation links display karna.
-					* Agar page divide nahi kiya gaya hai, toh generally extra page navigation nahi dikhegi. */
+					/* Render pagination links when the page uses <!--nextpage--> breaks. */
 					?>
 				</div>
 			</article>

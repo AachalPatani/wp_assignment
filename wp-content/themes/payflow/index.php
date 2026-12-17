@@ -43,10 +43,7 @@ get_header();
 			<div class="posts-list">
 				<?php
 				while ( have_posts() ) :
-					the_post();
-					/**the_post() Iska kaam hai next post ko current post banana.
-					 * the_post() ke baad WordPress ko pata hota hai ki abhi kis post ka data display karna hai.
-					 * Isi wajah se neeche the_title(), the_ID() aur the_excerpt() current post ka data dete hain. */
+					the_post(); // Advance loop and set up global post data for the current post.
 					?>
 					<article id="post-<?php the_ID(); ?>" <?php post_class( 'post-card' ); ?>>
 						<header class="post-card__header">
@@ -72,25 +69,16 @@ get_header();
 			</div>
 
 			<?php
+			// Render numbered pagination for multi-page post archives.
 			the_posts_pagination();
-			/*
-			 * WordPress ka predefined function.
-			 * Iska kaam multiple pages ke posts ke liye pagination display karna hai.
-			 * Suppose:
-			 * - Total posts = 30
-			 * - Settings → Reading mein posts per page = 10
-			 */
 			?>
 		<?php else : ?>
 			<section class="no-results">
 				<h2><?php esc_html_e( 'Nothing Found', 'payflow' ); ?></h2>
 				<p><?php esc_html_e( 'It seems we cannot find what you are looking for.', 'payflow' ); ?></p>
 				<?php
+				// Load searchform.php if present, or fall back to the default search form.
 				get_search_form();
-				/*
-				 * WordPress ka predefined function.
-				 * Theme ka searchform.php available ho toh usko load karta hai, otherwise default search form output karta hai.
-				 */
 				?>
 			</section>
 		<?php endif; ?>
