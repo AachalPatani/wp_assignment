@@ -49,7 +49,7 @@ export default function Edit( { clientId }: { clientId: string } ) {
 		<div { ...blockProps }>
 			<div className="devtask-cc">
 				<h3 className="devtask-cc__title">
-					Currency Converter — Rendered by TypeScript
+					Currency Converter
 				</h3>
 				<div className="devtask-cc__form">
 					<div className="devtask-cc__field">
