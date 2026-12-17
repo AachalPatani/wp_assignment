@@ -11,16 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Ye WordPress ke block attributes se slides property nikal raha hai.
 $raw_slides = ( isset( $attributes['slides'] ) && is_array( $attributes['slides'] ) )
 	? $attributes['slides']
 	: array();
 
-/*
- * $slides empty array
- * $raw_slides = Editor se aaya original data.
- * $slides = Validation aur processing ke baad frontend ke liye ready data
- */
+// Validate and sanitize slide attributes before rendering.
 $slides = array();
 
 foreach ( $raw_slides as $raw_slide ) {
@@ -28,24 +23,17 @@ foreach ( $raw_slides as $raw_slide ) {
 		continue;
 	}
 
-	// absint() - WordPress ka helper function hai. value ko non-negative integer mein convert karna.
 	$image_id = isset( $raw_slide['imageId'] ) ? absint( $raw_slide['imageId'] ) : 0;
 
-	// wp_check_invalid_utf8() - invalid sequences ko handle karta hai.
 	$raw_image_url = ( isset( $raw_slide['imageUrl'] ) && is_string( $raw_slide['imageUrl'] ) )
 		? trim( wp_check_invalid_utf8( $raw_slide['imageUrl'] ) )
 		: '';
 	$image_url     = '' !== $raw_image_url ? esc_url( $raw_image_url ) : '';
-	/*
-	 * $raw_image_url = input se aaya original URL.
-	 * $image_url = validation/escaping ke baad URL
-	 */
 
 	if ( isset( $raw_slide['imageAlt'] ) && is_string( $raw_slide['imageAlt'] ) ) {
 		$image_alt = trim( wp_check_invalid_utf8( $raw_slide['imageAlt'] ) );
 	} elseif ( $image_id > 0 ) {
-		// Agar image ID hai, toh WordPress Media Library se Alt Text nikalne ki koshish karega.
-		//get_post_meta() WordPress ka built-in PHP function hai, jo database ki wp_postmeta table se data retrieve karta hai.
+		// Fall back to the Media Library alt text when no slide-specific alt text is set.
 		$attachment_alt = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
 		$image_alt      = is_string( $attachment_alt ) ? trim( wp_check_invalid_utf8( $attachment_alt ) ) : '';
 	} else {
@@ -72,7 +60,7 @@ foreach ( $raw_slides as $raw_slide ) {
 
 	$has_button = ( '' !== $button_url && '' !== $button_text );
 
-	// Completely empty slide skip karna.
+	// Skip slides that have no renderable media, text, or CTA.
 	if ( '' === $image_url && '' === $heading && '' === $text && ! $has_button ) {
 		continue;
 	}
@@ -112,13 +100,10 @@ $slides_tablet = max( 1, min( 4, $slides_tablet ) );
 $slides_mobile = isset( $attributes['slidesMobile'] ) ? absint( $attributes['slidesMobile'] ) : 1;
 $slides_mobile = max( 1, min( 3, $slides_mobile ) );
 
+// Scope track ID per carousel instance so multiple blocks on one page do not collide.
 $carousel_id = wp_unique_prefixed_id( 'devtask-carousel-' );
 $track_id    = $carousel_id . '-track';
 
-/*
- * get_block_wrapper_attributes() Ye WordPress ka function hai.
- * Iska kaam block ke outer wrapper ke HTML attributes generate karna hai.
- */
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class'                => 'devtask-carousel',
@@ -128,7 +113,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			$slides_tablet,
 			$slides_mobile
 		),
-		'role'                 => 'region', //carousel container ko screen readers ke liye ek identifiable section (landmark) banata hai
+		'role'                 => 'region',
 		'aria-roledescription' => __( 'carousel', 'carousel' ),
 		'aria-label'           => __( 'Featured slides', 'carousel' ),
 		'data-carousel-id'     => $carousel_id,
@@ -141,12 +126,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 );
 ?>
 <div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-	<?php
-	/*
-	 * Ye main visual area ka wrapper hai.
-	 * Iske andar: Previous arrow, Slides viewport, Next arrow
-	 */
-	?>
 	<div class="devtask-carousel__stage">
 		<?php if ( $show_arrows && $total_slides > 1 ) : ?>
 			<button
@@ -166,10 +145,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			tabindex="0"
 			aria-label="<?php esc_attr_e( 'Carousel slides', 'carousel' ); ?>"
 		>
-			<?php // JavaScript aur CSS is track ko use karke slides move/scroll kar sakte hain. ?>
 			<div id="<?php echo esc_attr( $track_id ); ?>" class="devtask-carousel__track">
 
-				<?php // Har slide ko frontend par display karna. ?>
 				<?php foreach ( $slides as $index => $slide ) : ?>
 					<?php
 					$slide_label = sprintf(
@@ -194,14 +171,11 @@ $wrapper_attributes = get_block_wrapper_attributes(
 										src="<?php echo esc_url( $slide['image_url'] ); ?>"
 										alt="<?php echo esc_attr( $slide['image_alt'] ); ?>"
 										loading="lazy"
-										<?php // Browser image ko tab load karega jab woh viewport ke paas aaye ?>
 										decoding="async"
-										<?php // Decode background me hoga, page continue render karega ?>
 									/>
 								</div>
 							<?php endif; ?>
 
-							<?php // Agar heading, text ya button mein se kuch available hai, toh content wrapper create hoga. ?>
 							<?php if ( $has_body ) : ?>
 								<div class="devtask-carousel__content">
 									<?php if ( '' !== $slide['heading'] ) : ?>
@@ -219,8 +193,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 												href="<?php echo esc_url( $slide['button_url'] ); ?>"
 												<?php if ( $slide['button_new_tab'] ) : ?>
 													target="_blank"
+													<?php // Prevent the opened tab from accessing window.opener. ?>
 													rel="noopener noreferrer"
-													<?php // ensure karta hai ki new website tumhari original website ke browser window ko control na kar sake ?>
 												<?php endif; ?>
 											>
 												<?php echo esc_html( $slide['button_text'] ); ?>
@@ -249,7 +223,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		<?php endif; ?>
 	</div>
 
-	<?php // Pagination Dots. ?>
 	<?php if ( $show_dots && $total_slides > 1 ) : ?>
 		<div
 			class="devtask-carousel__dots"
@@ -271,10 +244,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						aria-current="true"
 					<?php endif; ?>
 					aria-controls="<?php echo esc_attr( $track_id ); ?>"
-					<?php // Batata hai ki ye dot kis slide track ko control karta hai. ?>
 					aria-label="<?php echo esc_attr( $dot_label ); ?>"
 					data-slide-index="<?php echo esc_attr( (string) $i ); ?>"
-					<?php // Ye har dot par uska slide index store karta hai.JavaScript baad mein is value ko read kar sakta hai. ?>
 				></button>
 			<?php endfor; ?>
 		</div>

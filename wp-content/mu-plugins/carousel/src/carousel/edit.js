@@ -1,9 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n';
 import {
-	useBlockProps, //Ye tumhare Gutenberg block ke main wrapper ke liye required properties provide karta hai.
+	useBlockProps,
 	InspectorControls,
 	MediaUpload,
-	MediaUploadCheck, //Ye check karta hai ki current user ke paas media upload/select karne ki required permission hai ya nahi.
+	MediaUploadCheck,
 } from '@wordpress/block-editor';
 import {
 	Button,
@@ -25,20 +25,10 @@ import {
 	extractMediaData,
 } from './utils';
 
-/**{ attributes, setAttributes }
-Ye React component ko WordPress se milne wale props hain 
-attributes = existing data read karna.
-setAttributes = existing data update karna. hota hai. */
-
-/**Gutenberg aapko ek helper deta hai
- * useBlockProps() ek object return karta hai jisme WordPress block ke liye zaroori HTML attributes hote hain
- * blockProps = WordPress block ke required HTML attributes
- */
 export default function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps( {
 		className: 'devtask-carousel-editor',
 	} );
-	//Object Destructuring
 	const {
 		slides = [],
 		autoplay,
@@ -50,13 +40,12 @@ export default function Edit( { attributes, setAttributes } ) {
 		slidesMobile,
 	} = attributes;
 
-	//Iska purpose hai track karna ki user currently kaunsi slide drag kar raha hai.
+	// Active drag-and-drop reorder state: { from, over } or null.
 	const [ dragState, setDragState ] = useState( null );
-	//Iska purpose hai delete confirmation manage karna.
+	// Slide index awaiting inline delete confirmation for non-empty slides.
 	const [ confirmIndex, setConfirmIndex ] = useState( null );
 
 	const handleAddSlide = () => {
-		//Yahan hum slides attribute update kar rahe hain.
 		setAttributes( { slides: addSlide( slides ) } );
 	};
 
@@ -80,7 +69,6 @@ export default function Edit( { attributes, setAttributes } ) {
 	};
 
 	const handleReorder = ( from, to ) => {
-		//Updated slides ka array nextSlides mein store ho gaya.
 		const nextSlides = reorderSlides( slides, from, to );
 		if ( nextSlides === slides ) {
 			return;
@@ -89,32 +77,23 @@ export default function Edit( { attributes, setAttributes } ) {
 		setConfirmIndex( null );
 	};
 
-	/**-1	One position up
-		1 One position down */
 	const moveSlide = ( index, direction ) => {
 		handleReorder( index, index + direction );
 	};
 
-	//handlePointerDown - code mein ye function mouse/touch pointer ke press hone par execute hota hai.
-	/**event = browser event ki information.
-	index = selected slide ka index. */
 	const handlePointerDown = ( event, index ) => {
 		if ( event.button !== 0 ) {
 			return;
 		}
-		/**Normally pointer events doosre elements par ja sakte hain. Lekin setPointerCapture() browser ko kehta hai ki is pointer ke events isi element ko deliver karta rahe, jab tak capture release na ho.*/
+		// Keep pointermove/pointerup routed to the drag handle even if the cursor leaves it.
 		event.currentTarget.setPointerCapture( event.pointerId );
 		setDragState( { from: index, over: index } );
 	};
 
-	//Jab tum mouse ya finger move karti ho, toh pointermove event fire hota hai.
 	const handlePointerMove = ( event ) => {
 		if ( ! dragState ) {
 			return;
 		}
-		//closest() DOM method hai.
-		/**Ye current element se parent elements ki taraf search karta hai aur matching CSS selector wala closest element return karta hai.
-		Yahan main carousel editor container search ho raha hai. */
 		const container = event.currentTarget.closest(
 			'.devtask-carousel-editor'
 		);
@@ -125,12 +104,9 @@ export default function Edit( { attributes, setAttributes } ) {
 			'.devtask-carousel-editor__slide'
 		);
 
+		// Determine target drop index from pointer Y relative to each slide card.
 		let over = 0;
 		items.forEach( ( item, i ) => {
-			/**Ye check karta hai ki pointer ki vertical position current slide ke top ke neeche ya equal hai ya nahi.
-			getBoundingClientRect() element ki screen position aur dimensions deta hai.
-			clientY mouse/pointer ki vertical screen position hai.
-			Is tarah code decide karta hai ki dragged slide ko kis position par place karna hai. */
 			if ( event.clientY >= item.getBoundingClientRect().top ) {
 				over = i;
 			}
@@ -263,7 +239,6 @@ export default function Edit( { attributes, setAttributes } ) {
 					</div>
 				) }
 
-				{ /* Matlab slides array ki har slide ke liye ek HTML/JSX structure create karo. */ }
 				{ slides.map( ( slide, index ) => (
 					<div
 						key={ index }
@@ -289,16 +264,13 @@ export default function Edit( { attributes, setAttributes } ) {
 										: '' )
 								}
 								onMouseDown={ ( event ) => {
-									event.preventDefault(); //Browser ka default action mat chalao
-									event.stopPropagation(); //slide ka click parent ke event ko trigger na kare
+									// Prevent the editor block wrapper from intercepting the drag gesture.
+									event.preventDefault();
+									event.stopPropagation();
 								} }
 								onPointerDown={ ( event ) =>
 									handlePointerDown( event, index )
 								}
-								/**Ye drag handle hai.
-								- onPointerDown = drag start.
-								- onPointerMove = dragging ke dauran position track.
-								- onPointerUp = dragging complete. */
 								onPointerMove={ handlePointerMove }
 								onPointerUp={ handlePointerUp }
 								onPointerCancel={ () => setDragState( null ) }
@@ -385,7 +357,6 @@ export default function Edit( { attributes, setAttributes } ) {
 									</div>
 								) }
 
-								{ /* Agar user ke paas permission nahi hai toh warning show karo. */ }
 								<MediaUploadCheck
 									fallback={
 										<Notice
@@ -409,7 +380,6 @@ export default function Edit( { attributes, setAttributes } ) {
 											}
 											allowedTypes={ [ 'image' ] }
 											value={ slide.imageId || undefined }
-											//open function WordPress Media Library open karta hai.
 											render={ ( { open } ) => (
 												<Button
 													variant="secondary"
@@ -430,7 +400,7 @@ export default function Edit( { attributes, setAttributes } ) {
 										{ slide.imageUrl && (
 											<Button
 												variant="link"
-												isDestructive //batata hai ki action dangerous / irreversible hai
+												isDestructive
 												onClick={ () =>
 													handleUpdateSlide( index, {
 														imageId: 0,

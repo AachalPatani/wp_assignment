@@ -38,39 +38,29 @@ class Devtask_Rates_Client {
 	 */
 	public function get_rate( $from, $to ) {
 		$cache_key = 'devtask_cc_rate_' . $from . '_' . $to;
-		// Ye WordPress ka built-in function hai.
-		// Iska kaam hai WordPress ke transient cache se stored data retrieve karna.
+		// Return cached rate to avoid redundant Frankfurter API calls within CACHE_TTL.
 		$cached    = get_transient( $cache_key );
 
 		if ( is_array( $cached ) && isset( $cached['rate'], $cached['date'] ) ) {
 			return $cached;
 		}
 
-		// wp_remote_get() – Ye WordPress ka built-in HTTP API function hai. Isse hum kisi external URL se data request kar sakte hain.
 		$response = wp_remote_get(
-			// rawurlencode() string ko URL-safe format mein convert karta hai.
 			self::API_URL . rawurlencode( $from ) . '/' . rawurlencode( $to ),
 			array(
-				// Request ka timeout 5 seconds hai.
 				'timeout' => self::TIMEOUT,
 				'headers' => array( 'Accept' => 'application/json' ),
 			)
 		);
 
-		/*
-		 * is_wp_error() WordPress ka built-in function hai.
-		 * Ye check karta hai ki $response ek WP_Error object hai ya nahi.
-		 * Agar request fail hui, toh condition true hogi.
-		 */
 		if ( is_wp_error( $response ) ) {
-			// get_error_message() WP_Error object se actual error message nikalta hai.
 			$error_message = strtolower( $response->get_error_message() );
+			// Distinguish request timeouts (HTTP 504) from general connectivity errors (HTTP 503).
 			if (
 				false !== strpos( $error_message, 'timed out' ) ||
 				false !== strpos( $error_message, 'timeout' ) ||
 				false !== strpos( $error_message, 'curl error 28' )
 			) {
-				// WP_Error WordPress ki class hai. Iska object create karke hum error information return karte hain.
 				return new WP_Error(
 					'rates_timeout',
 					'The exchange rate request timed out. Please try again in a moment.',
@@ -93,7 +83,6 @@ class Devtask_Rates_Client {
 			);
 		}
 
-		// json_decode - JSON string ko PHP associative array mein convert karega.
 		$data   = json_decode( wp_remote_retrieve_body( $response ), true );
 		$result = $this->parse_response( $data, $from, $to );
 
@@ -119,16 +108,15 @@ class Devtask_Rates_Client {
 	 * @return array|null Array with 'rate' and 'date', or null if invalid.
 	 */
 	private function parse_response( $data, $from, $to ) {
-		// Is function ka kaam hai API response ko validate karna aur exchange rate extract karna.
 		if ( ! is_array( $data ) || ! isset( $data['rate'], $data['base'], $data['quote'] ) ) {
 			return null;
 		}
 
+		// Ensure the returned base/quote pair and rate type match the requested conversion.
 		if ( $from !== $data['base'] || $to !== $data['quote'] ) {
 			return null;
 		}
 
-		// Yahan check ho raha hai ki exchange rate integer ya float hona chahiye.
 		if ( ! is_int( $data['rate'] ) && ! is_float( $data['rate'] ) ) {
 			return null;
 		}

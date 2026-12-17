@@ -1,12 +1,3 @@
-/**Is file ka kaam hai:
-Currency Converter ka UI banana.
-User se Amount, From aur To values lena.
-Convert button click hone par values collect karna.
-URL mein 3 query parameters add karna.
-Browser ko naye URL par navigate karwana, jisse page reload ho aur PHP conversion karke result dikhaye. */
-
-/**TypeScript ko isi div ke andar Currency Converter ka UI dikhana hai.
-Uske liye createRoot() use hota hai. */
 import { createRoot, useRef, useState } from '@wordpress/element';
 import type { SubmitEvent } from 'react';
 import type { ConverterConfig } from './types';
@@ -30,15 +21,11 @@ interface FormValues {
  * @param idPrefix Unique DOM ID prefix for the submitted block instance.
  */
 function navigateToConversion( values: FormValues, idPrefix: string ): void {
-	//yeh functions url,searchparams etc yeh js ke browser Web API ka part hai
 	const url = new URL( window.location.href );
-	//WordPress ne pehle block ke liye devtask-cc-1 ID prefix generate kiya. ex-devtask-cc-1_amount
-	//Agar same key already present hai, toh set() uski value update kar deta hai. Duplicate parameter add nahi karta.
+	// Scope query parameters to idPrefix so multiple converters on the same page stay independent.
 	url.searchParams.set( `${ idPrefix }_amount`, values.amount );
 	url.searchParams.set( `${ idPrefix }_from`, values.from );
 	url.searchParams.set( `${ idPrefix }_to`, values.to );
-	/**window.location.assign() browser ko us URL par navigate karwata hai.
-	Browser nayi request bhejta hai aur page reload hota hai. */
 	window.location.assign( url.toString() );
 }
 
@@ -54,21 +41,16 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
 	const [ from, setFrom ] = useState( config.defaultFrom );
 	const [ to, setTo ] = useState( config.defaultTo );
 	const [ isLoading, setIsLoading ] = useState( false );
-	/**Ye variable track karta hai ki form already submit ho raha hai ya nahi.
-	Jab user Convert button click karta hai */
+	// Guard against duplicate submissions while navigation is in flight.
 	const isSubmitting = useRef( false );
 
-	/**Ye JavaScript ka arrow function hai. */
 	const handleSubmit = ( event: SubmitEvent< HTMLFormElement > ) => {
 		event.preventDefault();
-		//Agar isSubmitting.current ki value true hai, toh stop and return
 		if ( isSubmitting.current ) {
 			return;
 		}
 
 		isSubmitting.current = true;
-		/**isLoading true ho jayega.
-		Iske wajah se UI mein loading indicator aur disabled controls show honge. */
 		setIsLoading( true );
 		navigateToConversion( { amount, from, to }, idPrefix );
 	};
@@ -151,16 +133,9 @@ export function CurrencyConverterForm( { config, idPrefix }: Props ) {
  * @param idPrefix  Unique DOM ID prefix for the block instance.
  */
 export function mountCurrencyConverter(
-	//container	HTML element jahan UI show hogi
-	/**HTMLElement kya hai?Ye browser DOM API ka TypeScript type hai.HTML element represent karta hai. */
 	container: HTMLElement,
 	config: ConverterConfig,
 	idPrefix: string
-	/**(): () => void ka meaning Ye TypeScript return type hai.
-Iska matlab:
-- Function ek doosra function return karega.
-- Returned function koi value return nahi karega.
-createRoot for creating virtual dom in this mounting is done*/
 ): () => void {
 	const root = createRoot( container );
 	container.replaceChildren();
@@ -169,8 +144,6 @@ createRoot for creating virtual dom in this mounting is done*/
 	);
 
 	return () => {
-		/**root.unmount() React API ka method hai.
-		Iska kaam React component ko container se remove karna aur uska cleanup karna hai. */
 		root.unmount();
 	};
 }

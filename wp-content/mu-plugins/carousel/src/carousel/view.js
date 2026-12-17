@@ -3,30 +3,25 @@
  * Loads only on pages containing the block (via block.json viewScript).
  */
 import {
-	clampInt, //Number ko allowed minimum aur maximum range mein rakhna
-	getSlidesVisible, //	Screen size ke according visible slides count nikalna
-	getMaxIndex, //	Last possible slide position calculate karna
-	normalizeIndex, //Current slide index ko valid range mein rakhna
-	shouldAutoplayRun, //Check karna ki autoplay chalna chahiye ya nahi
-	getSwipeDirection, //Swipe ki direction identify karna
+	clampInt,
+	getSlidesVisible,
+	getMaxIndex,
+	normalizeIndex,
+	shouldAutoplayRun,
+	getSwipeDirection,
 } from './frontend-utils';
 
-//initCarousel() ka kaam hai ek carousel ko JavaScript ke control ke liye initialize karna.
-//root ka matlab hai jis particular carousel ko initialize kar rahe hain, uska outer HTML element.
-//render.php mein ye outer wrapper tha:<div class="devtask-carousel"> ,Isi complete carousel wrapper ko yahan root kaha gaya hai.
 function initCarousel( root ) {
-	//HTML mein data- se start hone wale custom attributes ko JavaScript dataset ke through access kar sakti hai.
+	// Guard against duplicate event binding if initialization runs more than once.
 	if ( ! root || root.dataset.initialized === 'true' ) {
 		return;
 	}
 	root.dataset.initialized = 'true';
 
-	//HTML elements ko JavaScript mein find karna
-	const viewport = root.querySelector( '.devtask-carousel__viewport' ); //Visible area
-	const track = root.querySelector( '.devtask-carousel__track' ); //Saari slides ka container
-	//querySelectorAll() ek NodeList deta hai. Array.from() usko normal JavaScript array mein convert karta hai.
+	const viewport = root.querySelector( '.devtask-carousel__viewport' );
+	const track = root.querySelector( '.devtask-carousel__track' );
 	const slides = Array.from(
-		root.querySelectorAll( '.devtask-carousel__slide' ) //Individual slides
+		root.querySelectorAll( '.devtask-carousel__slide' )
 	);
 
 	if ( ! viewport || ! track || slides.length === 0 ) {
@@ -35,7 +30,7 @@ function initCarousel( root ) {
 
 	const prevBtn = root.querySelector( '.devtask-carousel__arrow--prev' );
 	const nextBtn = root.querySelector( '.devtask-carousel__arrow--next' );
-	const dotsContainer = root.querySelector( '.devtask-carousel__dots' ); //Saare dots ka parent container
+	const dotsContainer = root.querySelector( '.devtask-carousel__dots' );
 	const dots = dotsContainer
 		? Array.from(
 				dotsContainer.querySelectorAll( '.devtask-carousel__dot' )
@@ -56,16 +51,6 @@ function initCarousel( root ) {
 		mobile: clampInt( root.dataset.slidesMobile, 1, 1, 3 ),
 	};
 
-	/*
-	 * kuch visitors ko website par zyada animations ya movement pasand nahi hota. Kuch log apne computer ya mobile ki accessibility settings mein reduced motion preference ON rakhte hain.
-	 * JavaScript check karti hai ki visitor ne reduced motion prefer kiya hai ya nahi.
-	 * window.matchMedia() kya karta hai?
-	 * Ye browser ki media query check karne ke kaam aata hai.
-	 * yahan window.matchMedia( '(prefers-reduced-motion: reduce)' )
-	 * Check karti hai ki browser matchMedia support karta hai ya nahi.
-	 * - Support hai → preference check karo.
-	 * - Support nahi hai → null rakho.
-	 */
 	const reducedMotionQuery = window.matchMedia
 		? window.matchMedia( '(prefers-reduced-motion: reduce)' )
 		: null;
@@ -80,57 +65,27 @@ function initCarousel( root ) {
 		? reducedMotionQuery.matches
 		: false;
 
-	/*
-	 * let kyun use hua, const kyun nahi?
-	 * Kyunki in variables ki values aage change hongi.
-	 * Example: Pehle currentIndex = 0 tha. Next button click karne par ye 1 ho sakta hai.
-	 * const se variable ko dobara assign nahi kar sakte, lekin let se kar sakte hain.
-	 */
-
-	/*
-	 * Ye check karta hai ki browser ka current page/tab hidden hai ya visible.
-	 * Example:
-	 * - Tum carousel wali website open karke doosre tab par chale gaye → current tab hidden ho sakta hai.
-	 * - Tum wapas us tab par aaye → visible ho jayega.
-	 */
 	let isDocumentHidden = Boolean( document.hidden );
 
-	//Is function ka kaam hai calculate karna ki kisi particular slide tak pahunchne ke liye track ko kitna move karna padega.
 	function getSlideOffset( index ) {
 		if ( ! slides[ index ] || ! slides[ 0 ] ) {
 			return 0;
 		}
-		/*
-		 * offsetLeft batata hai ki element apne positioned layout ke left side se kitni door hai.
-		 * Example:
-		 * - Slide 1 ka offsetLeft = 0
-		 * - Slide 2 ka offsetLeft = 300
-		 * - Slide 3 ka offsetLeft = 600
-		 * Agar humein Slide 2 par jaana hai, toh track ko 300 pixels move karna padega.
-		 */
 		return slides[ index ].offsetLeft - slides[ 0 ].offsetLeft;
 	}
 
-	//Ye function actual slide movement karta hai.
-	// offsetPx → kitne pixels move karna hai.
-	//animate → movement animation ke saath karna hai ya nahi.
 	function applyTransform( offsetPx, animate = true ) {
 		track.style.transition = animate ? '' : 'none';
-		//css transformation translate3d(x, y, z) element ko horizontal, vertical aur depth direction mein move kar sakta hai.
 		track.style.transform = `translate3d(${ -offsetPx }px, 0, 0)`;
 
 		if ( ! animate ) {
-			/*
-			 * offsetWidth = DOM property (built‑in)
-			 * CSS transition ko reset karta hai taaki next animation sahi chale
-			 */
+			// Force reflow so subsequent animated transitions do not get skipped.
 			void track.offsetWidth;
 		}
 	}
 
-	//Jo slides visitor ko dikh nahi rahi hain, unke andar ke links aur buttons ko keyboard navigation se temporarily inaccessible banana.
+	// Keep off-screen slides out of the keyboard tab order and screen reader tree.
 	function updateSlideA11y() {
-		//Yeh calculate karta hai: Visible group ka last slide index
 		const visibleEnd = currentIndex + slidesVisible - 1;
 		slides.forEach( ( slide, index ) => {
 			const isVisible = index >= currentIndex && index <= visibleEnd;
@@ -138,17 +93,14 @@ function initCarousel( root ) {
 
 			slide.querySelectorAll( 'a[href], button' ).forEach( ( el ) => {
 				if ( isVisible ) {
-					//Visible slide → tabindex remove → default tabbable behavior ON
 					el.removeAttribute( 'tabindex' );
 				} else {
-					//Hidden slide → tabindex="-1" → tabbable behavior OFF
 					el.setAttribute( 'tabindex', '-1' );
 				}
 			} );
 		} );
 	}
 
-	//updateControls() ka kaam hai prev/next buttons, dots, aur unke accessibility states ko update karna—based on maxIndex aur currentIndex
 	function updateControls() {
 		const hasScrollableRange = maxIndex > 0;
 
@@ -177,34 +129,20 @@ function initCarousel( root ) {
 		} );
 	}
 
-	/*
-	 * Ye function carousel ka central control function hai.
-	 * Jab bhi user Next, Previous, dots, keyboard ya swipe use karta hai, toh goTo() ko call kiya ja sakta hai.
-	 * targetIndex = kis slide par jaana hai.
-	 * options = movement ke extra options.
-	 * options = {} ka matlab agar options nahi diye toh empty object use hoga.
-	 */
 	function goTo( targetIndex, options = {} ) {
 		const { wrap = false, animate = true, userInitiated = false } = options;
 
-		currentIndex = normalizeIndex( targetIndex, maxIndex, wrap ); //Requested slide index ko valid range mein convert karta hai.
-		applyTransform( getSlideOffset( currentIndex ), animate ); //Pehle current slide ka offset calculate hota hai,Phir applyTransform() track ko move karta hai.
-		/*
-		 * Slide change hone ke baad:
-		 * - Hidden/visible slides ki accessibility update.
-		 * - Arrows aur dots update.
-		 */
-		updateSlideA11y(); //Accessibility update karo.
-		updateControls(); //Arrows aur dots update karo.
+		currentIndex = normalizeIndex( targetIndex, maxIndex, wrap );
+		applyTransform( getSlideOffset( currentIndex ), animate );
+		updateSlideA11y();
+		updateControls();
 
-		//Agar user ne khud slide change ki, toh autoplay timer reset hota hai.
+		// Reset the autoplay interval after manual navigation so the next slide does not jump immediately.
 		if ( userInitiated ) {
 			syncAutoplay();
 		}
 	}
 
-	//Autoplay ko control karna
-	//shouldAutoplayRun() check karta hai ki autoplay chal sakta hai ya nahi.
 	const canRunAutoplay = () =>
 		shouldAutoplayRun( {
 			enabled: autoplayEnabled,
@@ -222,22 +160,17 @@ function initCarousel( root ) {
 		}
 	}
 
-	//Ye decide karta hai ki autoplay start hona chahiye ya nahi.
 	function syncAutoplay() {
 		stopAutoplay();
 		if ( ! canRunAutoplay() ) {
 			return;
 		}
-		//setInterval() ek function ko fixed time interval ke baad baar-baar execute karta hai.
-		//wrap: true ka matlab last position ke baad wapas first position par jaana allow hai.
 		autoplayTimer = window.setInterval( () => {
 			goTo( currentIndex + 1, { wrap: true, animate: true } );
 		}, autoplaySpeed );
 	}
 
-	//Responsive layout calculate karna, screen size ke according carousel ko adjust karta hai.
 	function recalculateLayout() {
-		//getSlidesVisible() helper function screen width aur responsive settings ke according decide karta hai ki ek saath kitni slides dikhani hain.
 		slidesVisible = getSlidesVisible(
 			window.innerWidth || document.documentElement.clientWidth,
 			responsiveCounts
@@ -245,14 +178,13 @@ function initCarousel( root ) {
 		maxIndex = getMaxIndex( totalSlides, slidesVisible );
 		currentIndex = normalizeIndex( currentIndex, maxIndex, false );
 
+		// Suppress transition animation while recalculating offsets on resize.
 		applyTransform( getSlideOffset( currentIndex ), false );
-		//animate = false hai, kyunki layout recalculate ho raha hai. Is situation mein movement animation nahi chahiye.
 		updateSlideA11y();
 		updateControls();
 		syncAutoplay();
 	}
 
-	//Ab actual buttons ko click karne par kya hota hai
 	if ( prevBtn ) {
 		prevBtn.addEventListener( 'click', () => {
 			goTo( currentIndex - 1, { wrap: true, userInitiated: true } );
@@ -266,10 +198,7 @@ function initCarousel( root ) {
 	}
 
 	dots.forEach( ( dot ) => {
-		//Har dot par click listener add hota hai.
 		dot.addEventListener( 'click', () => {
-			//Dot ke HTML mein data-slide-index attribute hota hai.
-			//Number.parseInt() string se integer banata hai.
 			const target = Number.parseInt( dot.dataset.slideIndex, 10 );
 			if ( ! Number.isNaN( target ) ) {
 				goTo( target, { wrap: false, userInitiated: true } );
@@ -277,8 +206,6 @@ function initCarousel( root ) {
 		} );
 	} );
 
-	//Keyboard se carousel control karna
-	//Yahan carousel ke outer element par keyboard event listener add ho raha hai.
 	root.addEventListener( 'keydown', ( event ) => {
 		if ( event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' ) {
 			return;
@@ -298,18 +225,13 @@ function initCarousel( root ) {
 		syncAutoplay();
 	} );
 
-	// Jab keyboard focus carousel ke andar aata hai, autoplay pause ho sakta hai.
+	// Pause autoplay while focus stays inside the carousel.
 	root.addEventListener( 'focusin', () => {
 		isFocused = true;
 		syncAutoplay();
 	} );
 
-	/*
-	 * Focus carousel ke bahar chala gaya toh autoplay dobara start ho sakta hai.
-	 * event.relatedTarget batata hai focus ab kis element par ja raha hai.
-	 * Agar user ek input se doosre input par jaa raha hai, toh relatedTarget woh doosra input hoga.
-	 * Agar user focus ko poori container se bahar le jaa raha hai, toh relatedTarget ya toh null hoga ya container ke andar nahi hoga.
-	 */
+	// Resume autoplay only when focus leaves the entire carousel container.
 	root.addEventListener( 'focusout', ( event ) => {
 		if ( ! event.relatedTarget || ! root.contains( event.relatedTarget ) ) {
 			isFocused = false;
@@ -318,16 +240,6 @@ function initCarousel( root ) {
 	} );
 
 	// Pause autoplay when reduced motion is preferred.
-	/*
-	 * addEventListener('change', ...)
-	 * Jab user apne OS settings mein “Reduce Motion” toggle karta hai,
-	 * media query ka result change hota hai,aur yeh event fire hota hai.
-	 * Yeh browser ka built‑in mechanism hai
-	 *
-	 * event.matches -Change hone ke baad updated value deta hai:
-	 * true → ab reduced motion ON hai
-	 * false → ab reduced motion OFF hai
-	 */
 	if ( reducedMotionQuery && reducedMotionQuery.addEventListener ) {
 		reducedMotionQuery.addEventListener( 'change', ( event ) => {
 			prefersReducedMotion = event.matches;
@@ -335,19 +247,18 @@ function initCarousel( root ) {
 		} );
 	}
 
-	// Pause autoplay when Browser tab hidden.
-	//visibilitychange aur document.hidden dono predefined, browser‑built‑in features hain.
+	// Pause autoplay when the browser tab is hidden.
 	document.addEventListener( 'visibilitychange', () => {
 		isDocumentHidden = Boolean( document.hidden );
 		syncAutoplay();
 	} );
 
-	// Mobile aur touch swipe.
-	let dragStartX = 0; //	Touch/pointer ki starting horizontal position
-	let dragStartY = 0; //Touch/pointer ki starting vertical position
-	let isDragging = false; //User drag kar raha hai ya nahi
-	let isHorizontalSwipe = false; //Horizontal swipe detect hua ya nahi
-	let activePointerId = null; //Current active pointer ki identity
+	// Touch and pointer swipe handling.
+	let dragStartX = 0;
+	let dragStartY = 0;
+	let isDragging = false;
+	let isHorizontalSwipe = false;
+	let activePointerId = null;
 
 	const startSwipe = ( x, y ) => {
 		dragStartX = x;
@@ -376,7 +287,6 @@ function initCarousel( root ) {
 		if ( isHorizontalSwipe ) {
 			const baseOffset = getSlideOffset( currentIndex );
 			track.style.transition = 'none';
-			//translate3d predifend func for moving element
 			track.style.transform = `translate3d(${ -baseOffset + dx }px, 0, 0)`;
 		}
 	};
@@ -398,20 +308,15 @@ function initCarousel( root ) {
 				userInitiated: true,
 			} );
 		} else {
-			//Track ko previous position par wapas laaya jaata hai aur autoplay sync hota hai.
 			applyTransform( getSlideOffset( currentIndex ), true );
 			syncAutoplay();
 		}
 	};
 
-	/*
-	 * Pointer Events ek common system hai jo mouse, touch aur pen inputs ko handle karta hai.
-	 */
 	viewport.addEventListener( 'pointerdown', ( event ) => {
 		if ( event.button !== 0 && event.pointerType === 'mouse' ) {
 			return;
 		}
-		//Har pointer (touch, mouse, pen) ka ek unique pointerId hota hai
 		activePointerId = event.pointerId;
 		startSwipe( event.clientX, event.clientY );
 	} );
@@ -434,24 +339,16 @@ function initCarousel( root ) {
 	viewport.addEventListener( 'pointerup', finishPointer );
 	viewport.addEventListener( 'pointercancel', finishPointer );
 
-	//Yahan do cheezein ho rahi hain:
-	//1. Browser viewport ka size change hone par layout dobara calculate karne ka arrangement hota hai.
-	//2. recalculateLayout() ko immediately call kiya jata hai.
-	//ResizeObserver ek  API hai jo element ke size change ko detect karta hai.
+	// Recalculate slide widths and track offset when the viewport container resizes.
 	if ( 'ResizeObserver' in window ) {
 		const observer = new window.ResizeObserver( () => {
 			recalculateLayout();
 		} );
 		observer.observe( viewport );
 	} else {
-		//Fallback for old browsers
 		window.addEventListener( 'resize', recalculateLayout );
 	}
 
-	/*
-	 * Function define karne ka matlab function execute karna nahi hota.
-	 * recalculateLayout() yahan explicitly call hua hai, isliye execute hota hai
-	 */
 	recalculateLayout();
 }
 

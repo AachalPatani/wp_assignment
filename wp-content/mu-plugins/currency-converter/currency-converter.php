@@ -16,7 +16,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// Yeh 3 helper files load hoti hain (require_once).
 require_once __DIR__ . '/includes/class-devtask-rates-client.php';
 require_once __DIR__ . '/includes/class-devtask-currency-converter.php';
 require_once __DIR__ . '/includes/render-template.php';

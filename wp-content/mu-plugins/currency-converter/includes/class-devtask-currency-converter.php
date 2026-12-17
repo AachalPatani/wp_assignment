@@ -83,31 +83,18 @@ class Devtask_Currency_Converter {
 	 * @return array|WP_Error
 	 */
 	public function convert( $amount, $from, $to ) {
-		/*
-		 * Ye function teen important kaam karta hai:
-		 *
-		 * 1. User ke amount aur currency ko validate karta hai.
-		 * 2. DevTask_Rates_Client ke through Frankfurt API se exchange rate mangwata hai.
-		 * 3. Amount ko exchange rate se multiply karke final conversion result return karta hai.
-		 */
 		$input = $this->validate( $amount, $from, $to );
 
 		if ( is_wp_error( $input ) ) {
 			return $input;
 		}
 
-		// Exchange rate fetch karna.
-		/*
-		 * Yahan tum DevTask_Rates_Client class ke object ka use kar rahe ho.
-		 * Yaad hai constructor mein humne ye save kiya tha?
-		 */
 		$rate = $this->rates->get_rate( $input['from'], $input['to'] );
 
 		if ( is_wp_error( $rate ) ) {
 			return $rate;
 		}
 
-		// Ab round() function result ko destination currency ke decimal places ke according round karta hai.
 		$converted = round( (float) $input['amount'] * $rate['rate'], $this->currencies[ $input['to'] ]['decimals'] );
 
 		if ( ! is_finite( $converted ) ) {
@@ -138,7 +125,6 @@ class Devtask_Currency_Converter {
 	 */
 	private function format_money( $value, $code ) {
 		$currency = $this->currencies[ $code ];
-		// PHP built-in function = number_format(number, decimals, decimal_separator, thousands_separator).
 		$number   = number_format( $value, $currency['decimals'], '.', ',' );
 		$symbol   = $currency['symbol'];
 
@@ -146,9 +132,7 @@ class Devtask_Currency_Converter {
 			return $code . ' ' . $number;
 		}
 
-		// ctype_alpha() PHP ka built-in function. checks whether all characters in a string are alphabetic letters. ex ctype_alpha('USD')-true and ctype_alpha('$')-false.
-		// Agar symbol alphabetic hai toh ek space rakho.
-		// Agar symbol alphabetic nahi hai toh space mat rakho.
+		// Separate alphabetic symbols (e.g. "CHF") from the number while keeping glyphs tight.
 		$gap = ctype_alpha( $symbol ) ? ' ' : '';
 
 		return $symbol . $gap . $number . ' ' . $code;
@@ -161,10 +145,6 @@ class Devtask_Currency_Converter {
 	 * @return string
 	 */
 	private function format_rate( $rate ) {
-		// rtrim() removes characters from the right side of a string.
-		// PHP built-in function = number_format(number, decimals, decimal_separator, thousands_separator).
-		// Inner rtrim(..., '0') → right side ke zeros remove karta hai.
-		// Outer rtrim(..., '.') → right side ka decimal point remove karta hai, agar present ho.
 		return rtrim( rtrim( number_format( $rate, 6, '.', '' ), '0' ), '.' );
 	}
 
@@ -211,9 +191,7 @@ class Devtask_Currency_Converter {
 	}
 
 	/**
-	 * Extra spaces remove karega.
-	 *
-	 * Lowercase letters ko uppercase karega.
+	 * Normalizes a raw currency code to trimmed uppercase.
 	 *
 	 * @param mixed $code Raw value.
 	 * @return string
